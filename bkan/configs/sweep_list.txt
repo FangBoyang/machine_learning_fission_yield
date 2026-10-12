@@ -1,8 +1,19 @@
-# bkan 串行跑批清单（每行一个配置，'#' 开头为注释）
+# BKAN 扫描清单 —— 第 2 批：δ² 固定值扫描（2026-10-12）
 #
-# 2026-10-12 大改：log 目标空间整支已废弃并移入 .trash/bkan_log_configs/
-#   （论文都在原始产额空间回归），现在只有 raw。
+# 6 档，全部固定 δ²（noise.mode=fixed，不学），其余完全一致
+# （同一份 GEF_isomer_merged、同一 raw 目标、同一 Z/A/E/delta_np、
+#   同一种子 42、同一 [4,12,1] M=32、同一 2000 轮）。
 #
-# 待定的第二批变体（超参 / δ / 种子）等这一支跑通并确认后再排。
-
-bkan/configs/gef_isomer_raw.yaml
+# 目的：扫出"低/中/高产区在 χ² 里的分配"该落在哪。
+#   δ²=1e-6 -> χ² 低/中/高 =  7.0 / 71.1 / 22.0   （中产区峰值）
+#   δ²=1e-5 ->              1.4 / 67.3 / 31.3
+#   δ²=1e-4 ->              0.3 / 51.3 / 48.5
+#   δ²=1e-3 ->              0.1 / 33.9 / 66.0     （≈MSE）
+#   δ²=1e-2 ->              0.1 / 26.7 / 73.2
+#   δ²=1e-1 ->              0.1 / 25.5 / 74.4     （≈均匀权重）
+bkan/configs/gef_raw_d2_1e-6.yaml
+bkan/configs/gef_raw_d2_1e-5.yaml
+bkan/configs/gef_raw_d2_1e-4.yaml
+bkan/configs/gef_raw_d2_1e-3.yaml
+bkan/configs/gef_raw_d2_1e-2.yaml
+bkan/configs/gef_raw_d2_1e-1.yaml

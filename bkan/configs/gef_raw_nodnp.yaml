@@ -1,0 +1,24 @@
+# bkan_gef_raw_nodnp — **去掉 δnp 特征**
+#
+# 目的：直接量出奇偶量（Möller–Nix 配对修正）在 BKAN 里的实际价值。
+#
+# 背景：裴组 2026（arXiv 2607.04148）做了这个消融——只加奇偶 δnp 一项，
+#       MSE 就降 **18.7%**；再加同位旋到 35.8%；再加 β 衰变能到 39.6%。
+#       我们已经有 δnp（`compute_delta_np` 就是他们 Eq.9 那个式子），
+#       但**从没测过它在 BKAN 里值多少**。
+#
+# ⚠ 特征变成 3 个，所以 hidden_layers 的首维必须改成 3（02_train 有断言校验）。
+# 这也是导师允许的两种特征集之一：`(Z,A,E)`。
+
+inherit: gef_isomer_raw.yaml
+
+experiment:
+  name: bkan_gef_raw_nodnp
+  description: "去掉 delta_np（特征 = Z,A,E）—— 量出奇偶量的价值"
+
+data:
+  features: [Z_norm, A_norm, E_norm]
+  use_delta_np: false
+
+model:
+  hidden_layers: [3, 12, 1]

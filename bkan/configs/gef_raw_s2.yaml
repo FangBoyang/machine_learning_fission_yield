@@ -1,0 +1,14 @@
+# bkan_gef_raw_s2 — 与基线**完全相同，只换随机种子**
+#
+# 为什么必须有它：没有它，另外 5 个变体之间的任何差异都无法判断是"真差别"还是
+# "run 间噪声"。这一个就是**噪声地板**。
+# 顺带：将来做集成 UQ 时，多个种子就是集成的成员。
+
+inherit: gef_isomer_raw.yaml
+
+experiment:
+  name: bkan_gef_raw_s2
+  description: "同基线，仅换种子（seed=7）—— 噪声地板"
+
+model:
+  seed: 7

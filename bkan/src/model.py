@@ -45,16 +45,27 @@ class AuxNoise(nn.Module):
       见方案文件与 2026-10-12 的推导。
     """
 
-    def __init__(self, mode='none', n_feat=4, hidden=32, init_delta=0.1):
+    def __init__(self, mode='none', n_feat=4, hidden=32, init_delta=0.1, delta2=0.0):
         super().__init__()
         self.mode = mode
         self.n_feat = int(n_feat)
         self.hidden = int(hidden)
         self.init_delta = float(init_delta)
+        self.fixed_delta2 = float(delta2)
         init_log_var = float(np.log(max(self.init_delta, 1e-6) ** 2))
 
         if mode == 'none':
             self.register_parameter('log_delta2', None)
+            self.net = None
+        elif mode == 'fixed':
+            # δ² 固定为超参（不参与优化）。
+            # 为什么需要这个模式：δ 可学时，NLL 的 log 项奖励"把总方差压小"，
+            # 实测 scalar 模式的 log δ² 一路撞到 clamp 下限 -20（δ²=2e-9），
+            # 等于 δ 被彻底关闭。固定成超参才能干净地扫这个旋钮。
+            # 用 buffer 而非普通属性，保证 δ² 随 checkpoint 存取（评估端不会静默漂移）。
+            self.register_parameter('log_delta2', None)
+            self.register_buffer('delta2_const',
+                                 torch.tensor([self.fixed_delta2], dtype=torch.float32))
             self.net = None
         elif mode == 'scalar':
             self.log_delta2 = nn.Parameter(torch.tensor(init_log_var, dtype=torch.float32))
@@ -69,12 +80,14 @@ class AuxNoise(nn.Module):
                 self.net[-1].weight.mul_(0.1)
                 self.net[-1].bias.zero_()
         else:
-            raise ValueError(f"noise.mode 只支持 none / scalar / point，实得 {mode!r}")
+            raise ValueError(f"noise.mode 只支持 none / fixed / scalar / point，实得 {mode!r}")
 
     def forward(self, x):
         """返回逐点 δ²（**方差**，shape [N,1]）。"""
         if self.mode == 'none':
             return torch.zeros((x.shape[0], 1), dtype=x.dtype, device=x.device)
+        if self.mode == 'fixed':
+            return self.delta2_const.expand(x.shape[0], 1).to(x.dtype)
         if self.mode == 'scalar':
             v = self.log_delta2.expand(x.shape[0], 1)
         else:  # point
@@ -83,7 +96,10 @@ class AuxNoise(nn.Module):
         return torch.exp(torch.clamp(v, -20.0, 20.0))
 
     def extra_repr(self):
-        return f"mode={self.mode}, n_feat={self.n_feat}, init_delta={self.init_delta}"
+        s = f"mode={self.mode}, n_feat={self.n_feat}, init_delta={self.init_delta}"
+        if self.mode == 'fixed':
+            s += f", delta2={self.fixed_delta2:g}"
+        return s
 
 
 def build_noise(noise_cfg, n_feat, device):
@@ -92,7 +108,8 @@ def build_noise(noise_cfg, n_feat, device):
     m = AuxNoise(mode=noise_cfg.get('mode', 'none'),
                  n_feat=n_feat,
                  hidden=int(noise_cfg.get('hidden', 32)),
-                 init_delta=float(noise_cfg.get('init_delta', 0.1)))
+                 init_delta=float(noise_cfg.get('init_delta', 0.1)),
+                 delta2=float(noise_cfg.get('delta2', 0.0)))
     return m.to(device)
 
 

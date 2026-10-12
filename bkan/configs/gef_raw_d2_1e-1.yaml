@@ -1,0 +1,13 @@
+# δ² 固定为 1e-1（不学）—— 第 6 档。
+# χ² 分配（D = σ² + δ²，r=σ 理想拟合）：
+#     低  0.1 %    中 25.5 %    高 74.4 %
+# 基本等于 δ²→∞ 极限；权重端已完全均匀（权重占比 = 点数占比 69.2/24.3/6.5）。
+inherit: gef_isomer_raw.yaml
+
+experiment:
+  name: bkan_gef_raw_d2_1e-1
+  description: "GEF_isomer_merged, raw 目标, Z/A/E/delta_np, δ²=1e-1 固定（≈均匀权重）"
+
+noise:
+  mode: fixed
+  delta2: 1.0e-1

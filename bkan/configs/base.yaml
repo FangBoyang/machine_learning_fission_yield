@@ -25,7 +25,8 @@ target:
   clip_min: 0.0
 
 noise:
-  mode: none                 # none | scalar | point  —— 可学 δ²（见 src/model.py）
+  mode: none                 # none | fixed | scalar | point  —— 见 src/model.py
+  delta2: 0.0                # mode=fixed 时使用的δ²（**不学**，当超参扫）
   init_delta: 0.1            # δ 初值（标量/逐点都用它初始化 log δ²）
   hidden: 32                 # mode=point 时噪声小网络的隐层宽度
 

@@ -25,6 +25,8 @@ import sys
 import time
 import argparse
 import subprocess
+import threading
+import concurrent.futures
 from datetime import datetime
 
 # 脱离会话启动时本进程可能没有控制台 -> sys.stdout/stderr 为 None，print 会炸
@@ -63,19 +65,40 @@ from data import load_config, get_variant, BKAN_ROOT, PROJECT_ROOT   # noqa: E40
 STAGES = ['01_preprocess', '02_train', '03_plots', '04_uq']
 RESUME_STAGES = {'02_train'}
 
+_LOG_LOCK = threading.Lock()          # 并发时保护共享索引日志
+
+
+def _child_env(threads):
+    """
+    给子进程设 BLAS/OMP 线程上限。
+
+    为什么必须设：单个训练在快状态下要吃 ~2 核，torch 默认开 14 线程；N 路并行就是
+    14N 个线程挤 20 个逻辑核（6 路 = 84 线程），上下文切换会把收益吃光。
+    实测 6 路并行（每进程 OMP=3）扩展效率 0.75。
+    """
+    env = os.environ.copy()
+    env['PYTHONIOENCODING'] = 'utf-8'
+    if threads and threads > 0:
+        for k in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS',
+                  'NUMEXPR_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS'):
+            env[k] = str(threads)
+    return env
+
 
 def _ts():
     return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
 
-def _log(fp, msg):
-    line = f"[{_ts()}] {msg}"
-    print(line, flush=True)
-    fp.write(line + "\n")
-    fp.flush()
+def _log(fp, msg, tag=None):
+    prefix = f"[{tag}] " if tag else ""
+    line = f"[{_ts()}] {prefix}{msg}"
+    with _LOG_LOCK:
+        print(line, flush=True)
+        fp.write(line + "\n")
+        fp.flush()
 
 
-def run_one(cfg_rel, index_fp):
+def run_one(cfg_rel, index_fp, threads=0):
     cfg_abs = cfg_rel if os.path.isabs(cfg_rel) else os.path.join(PROJECT_ROOT, cfg_rel)
     if not os.path.exists(cfg_abs):
         _log(index_fp, f"SKIP 配置不存在: {cfg_abs}")
@@ -90,8 +113,11 @@ def run_one(cfg_rel, index_fp):
 
     outdir = os.path.join(BKAN_ROOT, 'output', variant)
     os.makedirs(outdir, exist_ok=True)
+    env = _child_env(threads)
     _log(index_fp, f"START variant={variant}  cfg={cfg_rel}  "
-                   f"space={cfg['target']['space']}  noise={cfg.get('noise', {}).get('mode', 'none')}")
+                   f"noise={cfg.get('noise', {}).get('mode', 'none')}  "
+                   f"arch={cfg['model']['hidden_layers']} M={cfg['model']['num_inducing']}",
+         tag=variant)
 
     t_variant = time.time()
     ok = True
@@ -106,15 +132,15 @@ def run_one(cfg_rel, index_fp):
             lf.write(f"\n\n########## {st} @ {_ts()}  cmd={' '.join(cmd)}\n")
             lf.flush()
             rc = subprocess.run(cmd, cwd=PROJECT_ROOT, stdout=lf,
-                                stderr=subprocess.STDOUT).returncode
+                                stderr=subprocess.STDOUT, env=env).returncode
         dt = time.time() - t0
-        _log(index_fp, f"  {variant}/{st}  rc={rc}  {dt/60:.1f} min")
+        _log(index_fp, f"{st}  rc={rc}  {dt/60:.1f} min", tag=variant)
         if rc != 0:
-            _log(index_fp, f"  !! {variant}/{st} 失败，跳过该变体剩余阶段")
+            _log(index_fp, f"!! {st} 失败，跳过该变体剩余阶段", tag=variant)
             ok = False
             break
 
-    _log(index_fp, f"DONE  variant={variant}  ok={ok}  共 {(time.time()-t_variant)/60:.1f} min")
+    _log(index_fp, f"DONE ok={ok}  共 {(time.time()-t_variant)/60:.1f} min", tag=variant)
     return ok
 
 
@@ -122,6 +148,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--configs', nargs='*', default=None)
     ap.add_argument('--list', default=os.path.join(BKAN_ROOT, 'configs', 'sweep_list.txt'))
+    ap.add_argument('--jobs', type=int, default=1, help="并发变体数（1 = 串行，保持原行为）")
+    ap.add_argument('--threads', type=int, default=None,
+                    help="每个子进程的 OMP/MKL 线程上限；默认 jobs==1 时不限制，否则 cpu_count//jobs")
     args = ap.parse_args()
 
     if args.configs:
@@ -133,6 +162,10 @@ def main():
             cfgs = [ln.strip() for ln in f
                     if ln.strip() and not ln.strip().startswith('#')]
 
+    jobs = max(1, args.jobs)
+    threads = (args.threads if args.threads is not None
+               else (0 if jobs == 1 else max(1, (os.cpu_count() or 4) // jobs)))
+
     sweep_dir = os.path.join(BKAN_ROOT, 'output', '_sweep')
     os.makedirs(sweep_dir, exist_ok=True)
     index_path = os.path.join(sweep_dir, 'sweep.log')
@@ -141,15 +174,26 @@ def main():
         prio = _unthrottle()
         _log(index_fp, f"优先级已设为: {prio}（计划任务默认 BelowNormal，实测会把训练拖慢 2 倍以上）")
         _log(index_fp, "=" * 72)
-        _log(index_fp, f"跑批开始 pid={os.getpid()}  共 {len(cfgs)} 个变体")
+        _log(index_fp, f"跑批开始 pid={os.getpid()}  共 {len(cfgs)} 个变体  "
+                       f"jobs={jobs}  线程/进程={threads or '不限'}")
         _log(index_fp, f"配置: {cfgs}")
         _log(index_fp, f"python: {sys.executable}")
         _log(index_fp, "=" * 72)
         t_all = time.time()
         n_ok = 0
-        for c in cfgs:
-            if run_one(c, index_fp):
-                n_ok += 1
+        if jobs == 1 or len(cfgs) == 1:
+            for c in cfgs:                      # 串行路径：与以前逐字一致
+                if run_one(c, index_fp, threads):
+                    n_ok += 1
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as ex:
+                futs = {ex.submit(run_one, c, index_fp, threads): c for c in cfgs}
+                for fut in concurrent.futures.as_completed(futs):
+                    try:
+                        if fut.result():
+                            n_ok += 1
+                    except Exception as e:
+                        _log(index_fp, f"崩溃 {futs[fut]}: {e!r}", tag='sweep')
         _log(index_fp, "=" * 72)
         _log(index_fp, f"跑批结束  {n_ok}/{len(cfgs)} 成功  总用时 {(time.time()-t_all)/60:.1f} min")
         _log(index_fp, "ALL_DONE")

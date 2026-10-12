@@ -1,0 +1,15 @@
+# δ² 固定为 1e-3（不学）—— 第 4 档。
+# χ² 分配（D = σ² + δ²，r=σ 理想拟合）：
+#     低  0.1 %    中 33.9 %    高 66.0 %
+# 注意这一档的另一重意义：δ² 完全主导分母（占 D 的 98.8%）后，
+# NLL 的 log 项变成常数 -> 损失退化为纯 MSE（乘常数），
+# 从而去掉"奖励模型变自信"这个病，可能顺带治好当前的幅度塌缩。
+inherit: gef_isomer_raw.yaml
+
+experiment:
+  name: bkan_gef_raw_d2_1e-3
+  description: "GEF_isomer_merged, raw 目标, Z/A/E/delta_np, δ²=1e-3 固定（≈MSE）"
+
+noise:
+  mode: fixed
+  delta2: 1.0e-3

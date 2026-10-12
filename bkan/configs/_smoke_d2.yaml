@@ -1,0 +1,6 @@
+# 冒烟专用：继承 d2_1e-3，只换变体名，避免污染正式输出目录。
+# 用 --epochs 跑短训练验证 fixed 模式全链路；跑完把 bkan/output/_smoke_d2 移到 .trash。
+inherit: gef_raw_d2_1e-3.yaml
+
+experiment:
+  name: _smoke_d2

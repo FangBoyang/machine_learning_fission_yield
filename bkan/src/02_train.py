@@ -52,6 +52,8 @@ def _delta_summary(noise):
     """δ 的当前值摘要（仅 scalar 模式可读；point 模式给参数范数）。"""
     if noise.mode == 'none':
         return "δ=off"
+    if noise.mode == 'fixed':
+        return f"δ²={noise.fixed_delta2:g} (fixed)"
     if noise.mode == 'scalar':
         d = float(torch.exp(noise.log_delta2).detach().cpu())
         return f"δ={np.sqrt(d):.4f} (δ²={d:.4f})"

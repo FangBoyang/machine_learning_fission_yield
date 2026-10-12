@@ -1,0 +1,19 @@
+# δ² 固定为 1e-6（不学）—— 扫"噪声项"这个旋钮的第 1 档。
+#
+# 为什么固定而不让它学：δ 可学时，NLL 的 log 项奖励"把总方差压小"，
+# 实测 scalar 模式的 log δ² 一路撞到 clamp 下限 -20（δ²=2e-9）→ δ 被彻底关闭。
+# 固定成超参才能干净地扫这个旋钮。
+#
+# χ² 分配（D = σ² + δ²，取 r=σ 理想拟合；低/中/高按物理产额 0.01% / 1% 分界）：
+#     低  7.0 %    中 71.1 %    高 22.0 %   <- 六档里中产区占比最高的一档
+# 提醒：真实分母还含 f_var（低组中位 1.2e-5、高组中位 4.08e-2），
+#       δ² 在 1e-5 以下会被 f_var 大量稀释。
+inherit: gef_isomer_raw.yaml
+
+experiment:
+  name: bkan_gef_raw_d2_1e-6
+  description: "GEF_isomer_merged, raw 目标, Z/A/E/delta_np, δ²=1e-6 固定（中产区峰值）"
+
+noise:
+  mode: fixed
+  delta2: 1.0e-6

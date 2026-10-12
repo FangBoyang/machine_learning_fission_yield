@@ -1,0 +1,13 @@
+# δ² 固定为 1e-5（不学）—— 第 2 档。
+# χ² 分配（D = σ² + δ²，r=σ 理想拟合）：
+#     低  1.4 %    中 67.3 %    高 31.3 %
+# 提醒：δ²≈1e-5 与 f_var 中位（1.2e-5）同量级，δ 与 f_var 各占一半分母。
+inherit: gef_isomer_raw.yaml
+
+experiment:
+  name: bkan_gef_raw_d2_1e-5
+  description: "GEF_isomer_merged, raw 目标, Z/A/E/delta_np, δ²=1e-5 固定"
+
+noise:
+  mode: fixed
+  delta2: 1.0e-5

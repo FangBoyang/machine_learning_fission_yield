@@ -1,0 +1,13 @@
+# δ² 固定为 1e-4（不学）—— 第 3 档。
+# χ² 分配（D = σ² + δ²，r=σ 理想拟合）：
+#     低  0.3 %    中 51.3 %    高 48.5 %   <- 中/高接近均衡
+# 提醒：δ² 首次超过 f_var（低组中位 1.2e-5）约一个量级，δ 开始主导分母。
+inherit: gef_isomer_raw.yaml
+
+experiment:
+  name: bkan_gef_raw_d2_1e-4
+  description: "GEF_isomer_merged, raw 目标, Z/A/E/delta_np, δ²=1e-4 固定（中高均衡）"
+
+noise:
+  mode: fixed
+  delta2: 1.0e-4
