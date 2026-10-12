@@ -1,5 +1,0 @@
-# 冒烟专用：继承 gef_isomer_dscalar.yaml，只换个变体名，避免污染正式输出目录。
-# 用 --epochs N 跑短训练验证代码路径；跑完把 bkan/output/_smoke_dscalar 移到 .trash。
-inherit: gef_isomer_dscalar.yaml
-experiment:
-  name: _smoke_dscalar

@@ -34,16 +34,19 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _vendor  # noqa: F401
 from model import build_model, restore_noise               # noqa: E402
-from data import (load_config, get_variant, output_path,
+from data import (load_config, get_variant, output_path, YIELD_UNIT,
                   compute_delta_np, PROJECT_ROOT)     # noqa: E402
 
 
-def _inverse_target(y_norm, scaler, target_space):
-    """标准化空间 -> 原始产额空间（log 空间需再 exp）。"""
-    y = scaler.inverse_transform(np.asarray(y_norm, dtype=np.float32).reshape(-1, 1)).reshape(-1)
-    if target_space == 'log':
-        y = np.exp(y)
-    return np.clip(y, 0.0, None)
+def _inverse_target(y_raw):
+    """
+    「反变换」= 恒等（只做物理非负截断）。
+
+    目标空间就是 df['Yield'] 列本身（已是 MinMax 输出，无需再变换）。
+    单位：列值 = 物理产额(%) x 0.1544084，所以图上 y 轴是"归一化产额 (0~0.9)"。
+    要换算成物理百分数就乘 `data.YIELD_UNIT`（= 5.8287/0.9 = 6.4763）。
+    """
+    return np.clip(np.asarray(y_raw, dtype=np.float32).reshape(-1), 0.0, None)
 
 
 def main():
@@ -70,7 +73,6 @@ def main():
     target_space = info['target_space']
     use_delta_np = cfg['data'].get('use_delta_np', False)
     delta_mode = cfg['data'].get('delta_np_mode', 'discrete')
-    target_scaler = scalers['Yield_log' if target_space == 'log' else 'Yield_original']
 
     # ---- 2. 模型（arch / δ 均由 checkpoint 决定，避免训练/评估两套构造）----
     mp = output_path(variant, 'models', f'bkan_{variant}.pth')
@@ -147,15 +149,12 @@ def main():
     mu_n = np.concatenate(mus).reshape(-1)
     var_n = np.concatenate(vars_).reshape(-1)
 
-    # ---- 8. 反变换（σ 用 delta 法：σy = y·σ_z）----
-    y_pred = _inverse_target(mu_n, target_scaler, target_space)
+    # ---- 8. 反变换（恒等）与 σ ----
+    y_pred = _inverse_target(mu_n)
     sigma_z = np.sqrt(np.clip(var_n, 0, None))
-    if target_space == 'log':
-        y_std = y_pred * (sigma_z / target_scaler.scale_[0])   # log 空间 σ 的尺度换算
-    else:
-        y_std = sigma_z / target_scaler.scale_[0]
-    print(f"[5] 预测完成。原始产额范围 [{y_pred.min():.2e}, {y_pred.max():.2e}]，"
-          f"σ 中位 {np.median(y_std):.2e}")
+    y_std = sigma_z                      # 目标与 σ 同单位（都来自 df 的列），无需换算
+    print(f"[5] 预测完成。归一化产额范围 [{y_pred.min():.2e}, {y_pred.max():.2e}]，"
+          f"σ 中位 {np.median(y_std):.2e}   （x{YIELD_UNIT:.4f} 得物理百分数）")
 
     # ---- 9. 聚合（按 A / Z 求和；σ 按方差相加）----
     A_full = A_phys[ni]; Z_full = Z_phys[ni]; E_full = E_grid[ei]

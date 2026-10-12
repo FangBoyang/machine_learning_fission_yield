@@ -19,11 +19,10 @@ data:
   split: full_train          # GEF 硬约束：100% 训练
 
 target:
-  space: log                 # BKAN 只用 log / raw（不再用 y^p）
+  space: raw                 # 只有 raw（2026-10-12：论文都在原始产额空间回归）
+                             # 目标 = df['Yield'] 列本身，**不再做任何归一化**
+                             # （该列已是 yield_scaler 的输出，见 src/data.py 的说明）
   clip_min: 0.0
-
-sigma:
-  zero_yield: one            # Yield==0 的行 σ_ln 赋 1.0（不剔除）
 
 noise:
   mode: none                 # none | scalar | point  —— 可学 δ²（见 src/model.py）

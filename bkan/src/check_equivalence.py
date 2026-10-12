@@ -7,10 +7,16 @@ bkan/src/check_equivalence.py — 数据层等价性校验
 做法：在**同一份配置、同一份数据**下，分别用
   - 新代码  bkan/src/data.py
   - 旧代码  pipeline/src/common.py（pykan 那条线的真源）
-算出 (X, y, 划分)，断言完全一致。
+算出 (X, y, 划分)，断言 X / 特征名 / 划分完全一致。
+
+⚠ **目标 y 是"有意的分歧"，这里显式检查而不是忽略**（2026-10-12）：
+  bkan 现在直接用 `df['Yield']` 列（它本身已是 MinMax 输出）；
+  pykan 的 raw 分支会**再 transform 一次**（双重归一化），所以 y_old = y_new * scale_。
+  这不是 bug 复现，是两侧的既定差异 —— 本脚本把它断言成"恰好差一个 scale_"，
+  这样一旦哪天又出现**非预期**的差异，仍会立刻报错。
 
 用法：
-    python -u bkan/src/check_equivalence.py --config bkan/configs/gef_log.yaml
+    python -u bkan/src/check_equivalence.py --config bkan/configs/gef_isomer_raw.yaml
 """
 
 import os
@@ -32,18 +38,17 @@ import common as pl_common                                # noqa: E402  (需要 
 
 
 def _load_scalers(cfg, df):
-    """复刻 01_preprocess 的 scaler 加载（非 finetune 路径）。"""
-    from sklearn.preprocessing import StandardScaler
+    """
+    复刻 01_preprocess 的 scaler 加载。
+    ⚠ 这里仍要加载 'Yield_original'：**旧真源** pykan 的 raw 分支要用它再做一次 transform
+      （双重归一化）。bkan 侧已不再需要目标 scaler。
+    """
     s = {}
     s['standard_Z'] = joblib.load(os.path.join(PROJECT_ROOT, 'data', 'standard_scalerZ.pkl'))
     s['standard_A'] = joblib.load(os.path.join(PROJECT_ROOT, 'data', 'standard_scalerA.pkl'))
     if cfg['data'].get('use_delta_np', False):
         s['delta_np'] = joblib.load(os.path.join(PROJECT_ROOT, 'data', 'delta_np_scaler.pkl'))
-    space = cfg['target']['space']
-    if space == 'log':
-        s['Yield_log'] = joblib.load(os.path.join(PROJECT_ROOT, 'data', 'log_yield_scaler.pkl'))
-    elif space == 'raw':
-        s['Yield_original'] = joblib.load(os.path.join(PROJECT_ROOT, 'data', 'yield_scaler.pkl'))
+    s['Yield_original'] = joblib.load(os.path.join(PROJECT_ROOT, 'data', 'yield_scaler.pkl'))
     return s
 
 
@@ -100,14 +105,16 @@ def main():
     Xtr_n, ytr_n, Xva_n, yva_n, meta_n = apply_split(Xn, yn, cfg, error=err)
     Xtr_o, ytr_o, Xva_o, yva_o, meta_o = pl_common.apply_split(Xo, yo, cfg, error=err)
 
+    k = float(scalers['Yield_original'].scale_[0])
+    y_relation_ok = np.allclose(ytr_o, ytr_n * k, rtol=1e-6, atol=0)
+
     checks = [
         ("feature_names", names_n == names_o),
-        ("target_key", key_n == key_o),
-        ("target_space", space_n == space_o),
-        ("X_train 全等", np.allclose(Xtr_n, Xtr_o, rtol=0, atol=0)),
-        ("y_train 全等", np.allclose(ytr_n, ytr_o, rtol=0, atol=0)),
+        ("target_space 都是 raw", space_n == space_o == 'raw'),
+        ("X_train 全等（逐位）", np.allclose(Xtr_n, Xtr_o, rtol=0, atol=0)),
         ("split mode 一致", meta_n['mode'] == meta_o['mode']),
         ("train_indices 全等", np.array_equal(meta_n['train_indices'], meta_o['train_indices'])),
+        (f"y_old == y_new x scale_({k:.6f})  [有意的分歧]", y_relation_ok),
     ]
 
     ok = True
@@ -115,17 +122,21 @@ def main():
         print(f"  [{'PASS' if passed else 'FAIL'}] {name}")
         ok &= bool(passed)
 
-    if not checks[3][1]:
-        d = np.abs(Xtr_n - Xtr_o)
-        print(f"         X 最大绝对差 = {d.max():.3e}  (形状 {Xtr_n.shape} vs {Xtr_o.shape})")
-    if not checks[4][1]:
-        print(f"         y 最大绝对差 = {np.abs(ytr_n - ytr_o).max():.3e}")
+    d = dict(checks)
+    if not d["X_train 全等（逐位）"]:
+        print(f"         X 最大绝对差 = {np.abs(Xtr_n - Xtr_o).max():.3e}  "
+              f"(形状 {Xtr_n.shape} vs {Xtr_o.shape})")
+    if not y_relation_ok:
+        ratio = ytr_o / np.where(ytr_n == 0, np.nan, ytr_n)
+        print(f"         y 比值 (old/new) 中位 = {np.nanmedian(ratio):.6f}  期望 {k:.6f}")
 
     print()
+    print(f"  说明：bkan 的 y = df['Yield'] 列本身（已是 MinMax 输出）；")
+    print(f"        旧真源 raw 分支又乘了一次 scale_，所以 y_old = y_new x {k:.6f}。")
     if ok:
-        print("✅ 数据层等价：新代码与旧真源逐位一致。")
+        print("✅ 数据层一致（目标侧只差那个已知的 scale_）。")
     else:
-        print("❌ 数据层不等价 —— 移植引入了分歧，先修这个再往下走。")
+        print("❌ 出现**非预期**分歧 —— 先修这个再往下走。")
         sys.exit(1)
 
 

@@ -8,8 +8,8 @@ bkan/src/data.py — BKAN pipeline 的数据/目标层
 
 相对 common.py 的改动：
   1. `output_path` 指向 `bkan/output/`（而非 `pipeline/output/`）
-  2. `make_features_and_target` **去掉 power 分支**，目标空间只支持 `log` / `raw`
-  3. 新增 `compute_sigma_ln`：由第 4/5 列算 log 空间的 1σ（BKAN 用）
+  2. `make_features_and_target` **只支持 raw**，且**不做任何归一化**（`df['Yield']` 列已是 MinMax 输出）
+  3. 新增 `compute_sigma_raw`：raw 空间的逐点 1σ = 直接取第 5 列（与目标同单位）
 
 保留不动的踩坑结论：
   - `compute_delta_np` 的离散表（2026-08-20 修正过 ee/oo bug，7 处）
@@ -26,6 +26,13 @@ import pandas as pd
 # bkan/src/data.py -> bkan/src -> bkan -> <repo root>
 BKAN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT_ROOT = os.path.dirname(BKAN_ROOT)
+
+# df['Yield'] 列 -> 物理产额(百分数) 的换算因子。
+# 该列**已经是** data/yield_scaler.pkl 的输出（MinMax -> (0, 0.9)，底层单位是百分数）：
+#     Yield 列 = 物理产额(%) x (0.9/5.8287)
+# 所以 物理产额(%) = Yield 列 x 6.4763。验证：GEF_isomer_merged 按每个能量点求和 x 此因子 = 200.000
+# （裂变产额按定义求和为 200%）。
+YIELD_UNIT = 5.8287 / 0.9
 
 
 # ===================== 1. 配置 =====================
@@ -130,11 +137,22 @@ def build_features(df, cfg):
 
 def make_features_and_target(df, cfg, scalers):
     """
-    构建输入特征 X 与归一化目标 y。返回 (X, y, feature_names, target_key, target_space)。
+    构建输入特征 X 与目标 y。返回 (X, y, feature_names, target_key, target_space)。
 
-    与 common.py 的差别：**不支持 target.power**，目标空间只有 `log` / `raw`。
-      - space='log' : target_in = ln(Yield + 1e-12)，scaler key = 'Yield_log'
-      - space='raw' : target_in = Yield，            scaler key = 'Yield_original'
+    目标空间**只有 `raw`**，而且**不再做任何归一化**。
+
+    为什么（2026-10-12 查清）：
+      `df['Yield']` 这一列**本身就是** `data/yield_scaler.pkl` 的输出
+      —— MinMax 到 (0, 0.9)，底层单位是**百分数**：
+          Yield 列 = 物理产额(%) x 0.1544084
+          Error 列 = 绝对误差(%) x 0.1544084   （同一比例因子，不平移）
+      验证：GEF_isomer_merged 按 9 个能量点各自求和，再乘 (5.8287/0.9)，全部 = 200.000。
+
+      所以列值已经落在 (0, 0.9) —— 正是 2021 论文要求的"把输出线性变换到敏感区"。
+      **再乘一次 scaler 就是双重归一化**（旧 pykan 的 rawY 变体就犯了这个错，
+      把目标压到了 [0, 0.139]）。
+
+    target_key 固定 'Yield_raw'：目标即列值本身，**没有 scaler，反变换是恒等**。
     """
     use_delta_np = cfg['data'].get('use_delta_np', False)
     X, names = build_features(df, cfg)
@@ -144,52 +162,28 @@ def make_features_and_target(df, cfg, scalers):
             df['delta_np'].values.reshape(-1, 1)).flatten()
     X = np.asarray(X, dtype=np.float32)
 
-    target_space = cfg['target']['space']
-    if target_space == 'log':
-        target_in = np.log(df['Yield'].values + 1e-12).reshape(-1, 1)
-        target_key = 'Yield_log'
-    elif target_space == 'raw':
-        target_in = df['Yield'].values.reshape(-1, 1)
-        target_key = 'Yield_original'
-    else:
-        raise ValueError(f"BKAN 只支持 target.space ∈ {{log, raw}}，实得 {target_space}")
-    y = np.asarray(scalers[target_key].transform(target_in), dtype=np.float32)
-    return X, y, names, target_key, target_space
+    y = np.asarray(df['Yield'].values, dtype=np.float32).reshape(-1, 1)
+    return X, y, names, 'Yield_raw', 'raw'
 
 
-# ===================== 4. noise（BKAN 新增）=====================
-def compute_sigma_ln(yield_orig, error_abs, zero_mode='one', scale=1.0):
+# ===================== 4. sigma（BKAN 新增）=====================
+def compute_sigma_raw(df, floor=1.0):
     """
-    由第 4 列(Yield) 与第 5 列(Error) 算 **log 空间的 1σ**。
+    目标空间（raw）下的逐点 1σ：**直接取第 5 列**。
 
-    两列都是绝对量（同量纲）。log 空间下：
-        σ_ln = Δ(ln Y) = ΔY / Y = Error / Yield
-    若目标再被标准化（除以 scaler.scale_），则 σ_std = σ_ln / scale。
+    为什么不用换算：`df['Error']` 与 `df['Yield']` 由**同一比例因子**缩放
+        Yield 列 = 物理产额(%) x 0.1544084
+        Error 列 = 绝对误差(%) x 0.1544084        （不平移）
+    所以 Error 列与目标（Yield 列）**同单位**，直接可用 ——
+    再乘/除 scale_ 都是多归一化一次（旧 raw 分支就错在这里）。
 
-    ⚠ Yield == 0 的行 σ_ln = 0/0 未定义（GEF 878 行、235UALL 472 行）。
-      zero_mode:
-        'one'  -> σ_ln = 1.0（=「相对不确定度 100%」，有意义的降权；推荐）
-        'drop' -> 返回 NaN，由调用方剔除这些行
-
-    返回 (sigma_ln, mask_ok)：mask_ok 为可用于训练的布尔掩码（zero_mode='one' 时全 True）。
+    无信息的行（Yield==0 且其 Error 也是 0 -> σ=0）赋 floor：
+    目标量程是 (0, 0.9)，floor=1.0 意为"整个取值范围"，等价于"该点无信息"。
+    返回 (sigma, mask_ok)；mask_ok 恒为 True（不剔除行，保持样本数不变）。
     """
-    y = np.asarray(yield_orig, dtype=float).reshape(-1)
-    e = np.asarray(error_abs, dtype=float).reshape(-1)
-    sigma = np.full_like(y, np.nan)
-    ok = y > 0
-    sigma[ok] = e[ok] / y[ok]
-    # 非零产额但 Error 缺失(0) -> 视为无信息，赋 1.0
-    sigma[ok & (sigma <= 0)] = 1.0
-
-    if zero_mode == 'one':
-        sigma[~ok] = 1.0
-        mask = np.ones_like(y, dtype=bool)
-    elif zero_mode == 'drop':
-        mask = ok & (sigma > 0)
-    else:
-        raise ValueError(f"zero_mode 只支持 'one' / 'drop'，实得 {zero_mode}")
-
-    return (sigma / float(scale)).astype(np.float32), mask
+    sigma = np.asarray(df['Error'].values, dtype=float).astype(np.float32)
+    sigma[sigma <= 0] = float(floor)
+    return sigma, np.ones(len(sigma), dtype=bool)
 
 
 # ===================== 5. scaler 复用 / 划分（逐字移植）=====================
