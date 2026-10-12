@@ -36,6 +36,27 @@ if sys.stderr is None:
 # 让子进程的 stdout（重定向到日志文件）按 UTF-8 写，否则 Windows 默认 GBK 会乱码
 os.environ.setdefault('PYTHONIOENCODING', 'utf-8')
 
+
+def _unthrottle():
+    """
+    Windows 计划任务**默认以优先级 7（BelowNormal）**启动任务，本进程及其拉起的
+    训练子进程会一起被降级 —— 实测 CPU 份额从 1.4 核掉到 0.27 核，单轮耗时从 6 s
+    涨到 14 s（机器根本不忙，负载仅 11%）。这里主动提到 Normal，子进程会继承。
+
+    只改优先级类别，不动任何系统设置。
+    """
+    if os.name != 'nt':
+        return None
+    try:
+        import ctypes
+        NORMAL_PRIORITY_CLASS = 0x00000020
+        k32 = ctypes.windll.kernel32
+        k32.SetPriorityClass(k32.GetCurrentProcess(), NORMAL_PRIORITY_CLASS)
+        return 'Normal'
+    except Exception as e:      # 提权失败不影响跑批，只是会慢
+        return f'failed ({e!r})'
+
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import load_config, get_variant, BKAN_ROOT, PROJECT_ROOT   # noqa: E402
 
@@ -117,6 +138,8 @@ def main():
     index_path = os.path.join(sweep_dir, 'sweep.log')
 
     with open(index_path, 'a', encoding='utf-8') as index_fp:
+        prio = _unthrottle()
+        _log(index_fp, f"优先级已设为: {prio}（计划任务默认 BelowNormal，实测会把训练拖慢 2 倍以上）")
         _log(index_fp, "=" * 72)
         _log(index_fp, f"跑批开始 pid={os.getpid()}  共 {len(cfgs)} 个变体")
         _log(index_fp, f"配置: {cfgs}")
