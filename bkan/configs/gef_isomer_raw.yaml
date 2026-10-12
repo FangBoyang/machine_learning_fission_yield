@@ -1,0 +1,30 @@
+# bkan_gef_isomer_raw — **raw 目标空间**（不用 log）
+#
+# 用来回答："既然不再用 y^p，那能不能干脆用原始产额空间？"
+# 预期：不能。原始产额跨 ~5 个数量级（且 MinMax 归一化后大多挤在 0 附近），
+#       χ²/NLL 的 1/σ² 权重会把低产额点抬得极高，与 log 空间形成鲜明对照。
+#
+# ⚠ 已知约定问题（继承自 pykan，非本次引入）：
+#   `data/yield_scaler.pkl` 是 MinMaxScaler，但其 data_max_=5.8287，
+#   而本项目 CSV 的 Yield 最大仅 ~0.95 —— 说明它当初是在**另一套产额单位**上拟合的。
+#   变换仍是单调仿射，所以可用，但归一化后的目标范围被压到 [0, 0.147]。
+#   为与 pykan 的 rawY 变体可比，这里**沿用同一个 scaler 文件**，不重新拟合。
+
+inherit: base.yaml
+
+experiment:
+  name: bkan_gef_isomer_raw
+  description: "BKAN：GEF_isomer_merged, raw 空间, δ 关"
+
+data:
+  source: csv
+  csv_path: data/GEF_isomer_merged.csv
+  header: true
+  split: full_train
+
+target:
+  space: raw
+  clip_min: 0.0
+
+noise:
+  mode: none

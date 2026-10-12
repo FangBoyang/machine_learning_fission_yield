@@ -25,6 +25,11 @@ target:
 sigma:
   zero_yield: one            # Yield==0 的行 σ_ln 赋 1.0（不剔除）
 
+noise:
+  mode: none                 # none | scalar | point  —— 可学 δ²（见 src/model.py）
+  init_delta: 0.1            # δ 初值（标量/逐点都用它初始化 log δ²）
+  hidden: 32                 # mode=point 时噪声小网络的隐层宽度
+
 model:
   backend: svgp_kan
   hidden_layers: [4, 12, 1]  # 首维=输入维，末维=1
@@ -40,7 +45,8 @@ train:
   sparsity_weight: 0.05
   warmup_epochs: 500         # 第一段 sparsity_weight=0（官方两段式）
   grad_clip: 1.0
-  checkpoint_every: 100
+  log_every: 25              # 每 N 轮打一行日志（长训练不至于长期静默）
+  checkpoint_every: 25       # 每 N 轮落一次 bkan_latest_<variant>.pth（供 --resume 续训）
 
 energy_dep:
   reference_csv: "data/235UALL.csv"

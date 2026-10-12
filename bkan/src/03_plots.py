@@ -33,7 +33,7 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _vendor  # noqa: F401
-from svgp_kan import GPKAN                 # noqa: E402
+from model import build_model, restore_noise               # noqa: E402
 from data import (load_config, get_variant, output_path,
                   compute_delta_np, PROJECT_ROOT)     # noqa: E402
 
@@ -72,16 +72,16 @@ def main():
     delta_mode = cfg['data'].get('delta_np_mode', 'discrete')
     target_scaler = scalers['Yield_log' if target_space == 'log' else 'Yield_original']
 
-    # ---- 2. 模型 ----
+    # ---- 2. 模型（arch / δ 均由 checkpoint 决定，避免训练/评估两套构造）----
     mp = output_path(variant, 'models', f'bkan_{variant}.pth')
     ckpt = torch.load(mp, map_location=device, weights_only=False)
     arch = ckpt['arch']
-    model = GPKAN(layers_hidden=arch['layers_hidden'],
-                  num_inducing=arch['num_inducing'],
-                  kernel_type=arch['kernel']).to(device)
+    model = build_model(arch, device)
     model.load_state_dict(ckpt['model_state'])
     model.eval()
-    print(f"[1] 载入模型: {mp}   arch={arch['layers_hidden']} M={arch['num_inducing']}")
+    noise = restore_noise(ckpt, len(feats), device)
+    print(f"[1] 载入模型: {mp}   arch={arch['layers_hidden']} M={arch['num_inducing']}  "
+          f"noise={noise.mode}")
 
     # ---- 3. 参考核素表（前 1032 行，与 04g/04i 对齐）----
     ref_rel = ed.get('reference_csv', 'data/235UALL.csv')
@@ -140,7 +140,9 @@ def main():
     mus, vars_ = [], []
     with torch.no_grad():
         for i in range(0, Xt.shape[0], bs):
-            mu, var = model(Xt[i:i + bs])          # 04 这里是 pred = model(...)
+            xb = Xt[i:i + bs]
+            mu, var = model(xb)                    # 04 这里是 pred = model(...)
+            var = var + noise(xb)                  # ★ +δ²（BKAN 独有；noise.mode=none 时为 0）
             mus.append(mu.cpu().numpy()); vars_.append(var.cpu().numpy())
     mu_n = np.concatenate(mus).reshape(-1)
     var_n = np.concatenate(vars_).reshape(-1)

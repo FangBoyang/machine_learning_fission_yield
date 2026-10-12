@@ -31,7 +31,7 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _vendor  # noqa: F401
-from svgp_kan import GPKAN                        # noqa: E402
+from model import build_model, restore_noise                      # noqa: E402
 from data import load_config, get_variant, output_path   # noqa: E402
 
 
@@ -49,11 +49,10 @@ def main():
         d = pickle.load(f)
     mp = output_path(variant, 'models', f'bkan_{variant}.pth')
     ckpt = torch.load(mp, map_location=device, weights_only=False)
-    model = GPKAN(layers_hidden=ckpt['arch']['layers_hidden'],
-                  num_inducing=ckpt['arch']['num_inducing'],
-                  kernel_type=ckpt['arch']['kernel']).to(device)
+    model = build_model(ckpt['arch'], device)
     model.load_state_dict(ckpt['model_state'])
     model.eval()
+    noise = restore_noise(ckpt, len(d['feature_names']), device)
 
     # 有 val 用 val，否则用 train（GEF full_train 即 in-sample）
     use_val = d.get('X_val') is not None
@@ -63,20 +62,23 @@ def main():
     tag = 'val(held-out)' if use_val else 'train(in-sample)'
 
     print("=" * 70)
-    print(f"BKAN UQ 标定  variant={variant}  set={tag}  n={len(y)}")
+    print(f"BKAN UQ 标定  variant={variant}  set={tag}  n={len(y)}  noise={noise.mode}")
     print("=" * 70)
 
     Xt = torch.tensor(X, device=device)
-    mu_l, var_l = [], []
+    mu_l, var_l, d2_l = [], [], []
     with torch.no_grad():
         for i in range(0, Xt.shape[0], 4096):
-            m, v = model(Xt[i:i + 4096])
+            xb = Xt[i:i + 4096]
+            m, v = model(xb)
             mu_l.append(m.cpu().numpy()); var_l.append(v.cpu().numpy())
+            d2_l.append(noise(xb).cpu().numpy())
     mu = np.concatenate(mu_l).reshape(-1)
     fvar = np.concatenate(var_l).reshape(-1)
+    dvar = np.concatenate(d2_l).reshape(-1)
 
-    # 总预测方差 = 认知(GP) + 已知观测噪声
-    tot = np.clip(fvar + sig ** 2, 1e-12, None)
+    # 总预测方差 = 认知(GP) + 已知观测噪声 σ² + 可学噪声 δ²（noise.mode=none 时 δ²≡0）
+    tot = np.clip(fvar + sig ** 2 + dvar, 1e-12, None)
     std = np.sqrt(tot)
     err = np.abs(y - mu)
     z = (y - mu) / std
@@ -88,6 +90,10 @@ def main():
     res = {
         'variant': variant, 'eval_set': tag, 'n': int(len(y)),
         'note': '所有指标在标准化目标空间；GEF 变体为 in-sample',
+        'noise_mode': noise.mode,
+        'sigma_known_mean2': float((sig ** 2).mean()),
+        'sigma_gp_mean2': float(fvar.mean()),
+        'sigma_delta_mean2': float(dvar.mean()),
         'rho_sigma_err': rho,
         'coverage_1sigma_pct': cov[1],
         'coverage_2sigma_pct': cov[2],

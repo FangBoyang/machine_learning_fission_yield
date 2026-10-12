@@ -1,0 +1,22 @@
+# bkan_gef_isomer_dscalar — 基线 + **可学标量 δ**
+#
+# 与 bkan_gef_isomer 只差一件事：总方差里多一个全局可学的 δ²。
+#     total_var = f_var + σ_expt² + δ²
+# δ 收敛后 ≈ "模型缺陷"（残差平方里超出已知实验误差的那部分）。
+# 这个标量就是导师主线里"GEF 话语权"旋钮的字面实现。
+
+inherit: base.yaml
+
+experiment:
+  name: bkan_gef_isomer_dscalar
+  description: "BKAN：GEF_isomer_merged, log 空间, δ 标量可学"
+
+data:
+  source: csv
+  csv_path: data/GEF_isomer_merged.csv
+  header: true
+  split: full_train
+
+noise:
+  mode: scalar
+  init_delta: 0.1

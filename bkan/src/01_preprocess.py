@@ -130,10 +130,18 @@ def main():
               f"  90分位={np.percentile(sigma_ln[mask_ok], 90):.4f}")
         print(f"    zero_yield 处理={zero_mode}  可用于训练的行={mask_ok.sum()}/{len(mask_ok)}")
     else:
-        # raw 空间：σ 直接用绝对误差，除以 scaler.scale_
-        sigma_ln = (np.asarray(df['Error'].values, dtype=float) / scale).astype(np.float32)
+        # raw 空间：y = MinMax(Y) = Y*scale_ + min_  =>  σ_y = σ_Y × scale_
+        # ⚠ 是"乘"不是"除"：MinMaxScaler.scale_ = 1/range，语义与 StandardScaler 的
+        #   scale_(=std) 相反。若写成 /scale，σ 会偏大 1/scale² ≈ 42 倍，模型几乎学不动。
+        err = np.asarray(df['Error'].values, dtype=float)
+        y_orig = np.asarray(df['Yield'].values, dtype=float)
+        sigma_ln = (err * scale).astype(np.float32)
+        bad = (y_orig <= 0) | (err <= 0)     # σ 未定义（0/0 或该行无误差信息）
+        sigma_ln[bad] = 1.0                  # 赋"整个取值范围"，等价于"该点无信息"
         mask_ok = np.ones(len(df), dtype=bool)
-        print(f"    (raw 空间) σ 用第 5 列绝对误差 / scale={scale:.4f}")
+        print(f"    (raw 空间) σ = 第5列 × scale_={scale:.4f}（MinMax 是乘不是除）"
+              f"；无信息行 {bad.sum()} 行置 σ=1.0")
+        print(f"    σ 中位={np.median(sigma_ln):.3e}  90分位={np.percentile(sigma_ln, 90):.3e}")
 
     # ---- 6. 划分 ----
     print("\n[6] 划分")

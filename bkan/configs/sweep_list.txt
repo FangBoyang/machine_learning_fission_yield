@@ -1,0 +1,14 @@
+# bkan 串行跑批清单（每行一个配置，'#' 开头为注释）
+#
+# 顺序有讲究：先跑对照组（baseline），再跑两个 δ 变体，最后跑预期会失败的 raw。
+# 这样即使 12h 不够跑完，剩下的也是价值最低的那个。
+#
+# 每次约 2.3~2.5h（2000 轮，CPU）。4 个约 10h。
+#
+# 说明：raw 用同一个 data/yield_scaler.pkl（data_max_=5.83 与数据 max≈0.95 不符，
+#       是继承自 pykan 的历史约定，细节见 gef_isomer_raw.yaml 顶部注释）。
+
+bkan/configs/gef_isomer.yaml
+bkan/configs/gef_isomer_dscalar.yaml
+bkan/configs/gef_isomer_dpoint.yaml
+bkan/configs/gef_isomer_raw.yaml

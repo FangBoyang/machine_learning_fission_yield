@@ -1,0 +1,137 @@
+# -*- coding: utf-8 -*-
+"""
+bkan/src/run_sweep.py — 串行跑多个变体的离线跑批器（无人值守）
+
+为什么是 Python 而不是 .sh：
+  本跑批要**脱离 agent/CLI 会话**启动（否则会话一关就被杀）。用 WMI/CIM 创建进程时，
+  命令行里嵌 bash 的引号/路径极易出错；直接 `python.exe run_sweep.py` 最稳，
+  而且日志完全由本脚本写文件，不依赖 shell 重定向。
+
+每个变体依次跑：01_preprocess → 02_train → 03_plots → 04_uq
+  - 02 恒带 `--resume`：上次被中断就从 `bkan_latest_<variant>.pth` 续训；
+    若已跑满 train.epochs 则直接跳过（02 内部会打印 [skip]），不会重训。
+  - 任一阶段失败，记录 rc 并跳到下一个变体（不中断整批）。
+  - 所有阶段输出落在 bkan/output/<variant>/<stage>.log；
+    总索引落在 bkan/output/_sweep/sweep.log（带时间戳，用于事后追溯）。
+
+用法：
+    python -u bkan/src/run_sweep.py                       # 读 configs/sweep_list.txt
+    python -u bkan/src/run_sweep.py --configs a.yaml b.yaml
+    python -u bkan/src/run_sweep.py --list configs/xxx.txt
+"""
+
+import os
+import sys
+import time
+import argparse
+import subprocess
+from datetime import datetime
+
+# 脱离会话启动时本进程可能没有控制台 -> sys.stdout/stderr 为 None，print 会炸
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, 'w')
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, 'w')
+
+# 让子进程的 stdout（重定向到日志文件）按 UTF-8 写，否则 Windows 默认 GBK 会乱码
+os.environ.setdefault('PYTHONIOENCODING', 'utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from data import load_config, get_variant, BKAN_ROOT, PROJECT_ROOT   # noqa: E402
+
+STAGES = ['01_preprocess', '02_train', '03_plots', '04_uq']
+RESUME_STAGES = {'02_train'}
+
+
+def _ts():
+    return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+
+def _log(fp, msg):
+    line = f"[{_ts()}] {msg}"
+    print(line, flush=True)
+    fp.write(line + "\n")
+    fp.flush()
+
+
+def run_one(cfg_rel, index_fp):
+    cfg_abs = cfg_rel if os.path.isabs(cfg_rel) else os.path.join(PROJECT_ROOT, cfg_rel)
+    if not os.path.exists(cfg_abs):
+        _log(index_fp, f"SKIP 配置不存在: {cfg_abs}")
+        return False
+
+    try:
+        cfg = load_config(cfg_abs)
+        variant = get_variant(cfg)
+    except Exception as e:
+        _log(index_fp, f"SKIP 配置读取失败 {cfg_rel}: {e!r}")
+        return False
+
+    outdir = os.path.join(BKAN_ROOT, 'output', variant)
+    os.makedirs(outdir, exist_ok=True)
+    _log(index_fp, f"START variant={variant}  cfg={cfg_rel}  "
+                   f"space={cfg['target']['space']}  noise={cfg.get('noise', {}).get('mode', 'none')}")
+
+    t_variant = time.time()
+    ok = True
+    for st in STAGES:
+        cmd = [sys.executable, '-u', os.path.join(BKAN_ROOT, 'src', f'{st}.py'),
+               '--config', cfg_abs]
+        if st in RESUME_STAGES:
+            cmd.append('--resume')
+        logp = os.path.join(outdir, f'{st}.log')
+        t0 = time.time()
+        with open(logp, 'a', encoding='utf-8', errors='replace') as lf:
+            lf.write(f"\n\n########## {st} @ {_ts()}  cmd={' '.join(cmd)}\n")
+            lf.flush()
+            rc = subprocess.run(cmd, cwd=PROJECT_ROOT, stdout=lf,
+                                stderr=subprocess.STDOUT).returncode
+        dt = time.time() - t0
+        _log(index_fp, f"  {variant}/{st}  rc={rc}  {dt/60:.1f} min")
+        if rc != 0:
+            _log(index_fp, f"  !! {variant}/{st} 失败，跳过该变体剩余阶段")
+            ok = False
+            break
+
+    _log(index_fp, f"DONE  variant={variant}  ok={ok}  共 {(time.time()-t_variant)/60:.1f} min")
+    return ok
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--configs', nargs='*', default=None)
+    ap.add_argument('--list', default=os.path.join(BKAN_ROOT, 'configs', 'sweep_list.txt'))
+    args = ap.parse_args()
+
+    if args.configs:
+        cfgs = list(args.configs)
+    else:
+        if not os.path.exists(args.list):
+            raise FileNotFoundError(f"未找到配置清单: {args.list}")
+        with open(args.list, 'r', encoding='utf-8') as f:
+            cfgs = [ln.strip() for ln in f
+                    if ln.strip() and not ln.strip().startswith('#')]
+
+    sweep_dir = os.path.join(BKAN_ROOT, 'output', '_sweep')
+    os.makedirs(sweep_dir, exist_ok=True)
+    index_path = os.path.join(sweep_dir, 'sweep.log')
+
+    with open(index_path, 'a', encoding='utf-8') as index_fp:
+        _log(index_fp, "=" * 72)
+        _log(index_fp, f"跑批开始 pid={os.getpid()}  共 {len(cfgs)} 个变体")
+        _log(index_fp, f"配置: {cfgs}")
+        _log(index_fp, f"python: {sys.executable}")
+        _log(index_fp, "=" * 72)
+        t_all = time.time()
+        n_ok = 0
+        for c in cfgs:
+            if run_one(c, index_fp):
+                n_ok += 1
+        _log(index_fp, "=" * 72)
+        _log(index_fp, f"跑批结束  {n_ok}/{len(cfgs)} 成功  总用时 {(time.time()-t_all)/60:.1f} min")
+        _log(index_fp, "ALL_DONE")
+        _log(index_fp, "=" * 72)
+
+
+if __name__ == '__main__':
+    main()
