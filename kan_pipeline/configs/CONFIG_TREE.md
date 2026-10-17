@@ -1,6 +1,6 @@
 # 配置继承树 (CONFIG_TREE)
 
-> 自动生成（pipeline/dump_resolved.py）。每个变体的**全展开参数**见
+> 自动生成（kan_pipeline/dump_resolved.py）。每个变体的**全展开参数**见
 > `configs/resolved/<variant>.yaml`；本文件只描述**继承关系**。
 > 源 config 仍用 `inherit` 作唯一真源，请勿手改 resolved/ 下文件。
 

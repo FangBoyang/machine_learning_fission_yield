@@ -1,22 +1,22 @@
-# bkan/ — BKAN（SVGP-KAN）pipeline
+# svgp_kan_pipeline/ — BKAN（SVGP-KAN）pipeline
 
 用 **SVGP-KAN**（Sparse Variational Gaussian Process KAN）替代 pykan，学习核裂变产额映射，
 并给出**有原则的不确定性（μ, σ）**。
 
 ## 这是什么 / 不是什么
 
-- **是**：`pipeline/`（pykan）那条线的替代主线，配置驱动、输出独立在 `bkan/output/`。
-- **不是**：`pipeline/` 的补丁。两套互相独立，`pipeline/` **冻结保留**作为肉眼对照的参考。
+- **是**：`kan_pipeline/`（pykan）那条线的替代主线，配置驱动、输出独立在 `svgp_kan_pipeline/output/`。
+- **不是**：`kan_pipeline/` 的补丁。两套互相独立，`kan_pipeline/` **冻结保留**作为肉眼对照的参考。
 - **比较方式 = 肉眼看 `yield_vs_A.png` / `yield_vs_Z.png`**，不比 R²/RMSE。
 
 ## 库来源（vendored）
 
-源码在 `bkan/vendor/`，取自 GitHub 镜像（`gh-proxy.com`），
+源码在 `svgp_kan_pipeline/vendor/`，取自 GitHub 镜像（`gh-proxy.com`），
 `svgp-kan @ main`，zip 快照日期 2026-04-20。
 
 - 该库**未发布到 PyPI**，所以 vendor 进来以保证离线可复现、可打补丁。
 - 依赖极轻：`torch>=2.0.0, numpy, matplotlib, scikit-learn`，与 `fpy_kan` 兼容。
-- `bkan/src/_vendor.py` 负责把它加入 `sys.path`，**不需要 `pip install`**。
+- `svgp_kan_pipeline/src/_vendor.py` 负责把它加入 `sys.path`，**不需要 `pip install`**。
 
 ## 快速开始
 
@@ -24,24 +24,24 @@
 source /d/ProgramData/anaconda3/etc/profile.d/conda.sh && conda activate fpy_kan
 
 # 阶段 0：验库（必做）
-cd bkan/vendor && PYTHONPATH="$PWD" python -u examples/Basic_Sci_Discovery_Examples/simple_discovery.py
+cd svgp_kan_pipeline/vendor && PYTHONPATH="$PWD" python -u examples/Basic_Sci_Discovery_Examples/simple_discovery.py
 
 # 阶段 1：数据层等价性校验（移植是否与旧真源逐位一致）
-python -u bkan/src/check_equivalence.py --config bkan/configs/gef_log.yaml
+python -u svgp_kan_pipeline/src/check_equivalence.py --config svgp_kan_pipeline/configs/gef_log.yaml
 
 # 阶段 1-4：跑一个变体
-python -u bkan/src/01_preprocess.py --config bkan/configs/<variant>.yaml
-python -u bkan/src/02_train.py      --config bkan/configs/<variant>.yaml
-python -u bkan/src/03_plots.py      --config bkan/configs/<variant>.yaml   # ★ MVP：两张图
-python -u bkan/src/04_uq.py         --config bkan/configs/<variant>.yaml   # UQ 标定
+python -u svgp_kan_pipeline/src/01_preprocess.py --config svgp_kan_pipeline/configs/<variant>.yaml
+python -u svgp_kan_pipeline/src/02_train.py      --config svgp_kan_pipeline/configs/<variant>.yaml
+python -u svgp_kan_pipeline/src/03_plots.py      --config svgp_kan_pipeline/configs/<variant>.yaml   # ★ MVP：两张图
+python -u svgp_kan_pipeline/src/04_uq.py         --config svgp_kan_pipeline/configs/<variant>.yaml   # UQ 标定
 
 # 断点续训 / 冒烟
-python -u bkan/src/02_train.py --config <cfg> --resume
-python -u bkan/src/02_train.py --config <cfg> --epochs 10 --warmup-epochs 5
+python -u svgp_kan_pipeline/src/02_train.py --config <cfg> --resume
+python -u svgp_kan_pipeline/src/02_train.py --config <cfg> --epochs 10 --warmup-epochs 5
 
 # 串行跑批（离线无人值守）
-python -u bkan/src/run_sweep.py                       # 读 configs/sweep_list.txt
-python -u bkan/src/run_sweep.py --configs a.yaml b.yaml
+python -u svgp_kan_pipeline/src/run_sweep.py                       # 读 configs/sweep_list.txt
+python -u svgp_kan_pipeline/src/run_sweep.py --configs a.yaml b.yaml
 ```
 
 `-u` 必须加（否则 stdout 缓冲，进程被杀会丢整段日志）。
@@ -67,13 +67,13 @@ schtasks /run /tn bkan_sweep
 ## 目录
 
 ```
-bkan/
+svgp_kan_pipeline/
 ├── src/
 │   ├── _vendor.py            # sys.path shim
-│   ├── data.py               # 数据/目标/σ 层（移植自 pipeline/src/common.py）
+│   ├── data.py               # 数据/目标/σ 层（移植自 kan_pipeline/src/common.py）
 │   ├── model.py              # GPKAN + 可学噪声 AuxNoise 的**共享**构造（训练/评估同一套）
 │   ├── check_equivalence.py  # 与旧真源的逐位等价性断言
-│   ├── 01_preprocess.py      # → bkan/output/<variant>/data/preprocessed_<variant>.pkl
+│   ├── 01_preprocess.py      # → svgp_kan_pipeline/output/<variant>/data/preprocessed_<variant>.pkl
 │   ├── 02_train.py           # GPKAN + 手写循环（两段式 warm-up / pruning；支持 --resume）
 │   ├── 03_plots.py           # ★ yield_vs_A / yield_vs_Z（可比性关键）
 │   ├── 04_uq.py              # 覆盖率 / ρ(σ,|err|) / 标准化残差
@@ -116,7 +116,7 @@ bkan/
 `configs/sweep_list.txt` 是串行跑批的清单；`configs/_smoke_*.yaml` 是冒烟专用（继承正式配置、
 只换变体名，避免污染正式输出）。
 
-## 可比性约定（照抄 `pipeline/src/04_energy_dep.py`）
+## 可比性约定（照抄 `kan_pipeline/src/04_energy_dep.py`）
 
 换掉这个，图就不能并排比：
 

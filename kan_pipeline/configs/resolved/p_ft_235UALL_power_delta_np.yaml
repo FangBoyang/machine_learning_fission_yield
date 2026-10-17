@@ -1,6 +1,6 @@
 # ============================================================================
 # RESOLVED CONFIG — 自动生成，请勿手改
-# 改源 config 后请重跑 pipeline/dump_resolved.py 重新生成本文件。
+# 改源 config 后请重跑 kan_pipeline/dump_resolved.py 重新生成本文件。
 # 源文件 : configs/p_ft_235UALL_power_delta_np.yaml
 # 继承链 : base -> g_rawY_delta_np -> j_power_delta_np -> p_ft_235UALL_power_delta_np
 # 说明   : 以下为 common.load_config 展开后的全部生效参数

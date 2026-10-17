@@ -20,7 +20,7 @@ import torch
 import torch.nn as nn
 from kan import KAN
 
-# 项目根目录：common.py 位于 <root>/pipeline/src/common.py
+# 项目根目录：common.py 位于 <root>/kan_pipeline/src/common.py
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -96,8 +96,8 @@ def get_variant(cfg):
 
 # ===================== 3. output_path =====================
 def output_path(variant, subdir, filename):
-    """拼出 pipeline/output/{variant}/{subdir}/{filename}，并确保目录存在。"""
-    d = os.path.join(PROJECT_ROOT, 'pipeline', 'output', variant, subdir)
+    """拼出 kan_pipeline/output/{variant}/{subdir}/{filename}，并确保目录存在。"""
+    d = os.path.join(PROJECT_ROOT, 'kan_pipeline', 'output', variant, subdir)
     os.makedirs(d, exist_ok=True)
     return os.path.join(d, filename)
 
@@ -469,6 +469,11 @@ def get_criterion(cfg):
         )
     elif t == 'RelativeMSE':
         return RelativeMSELoss()
+    elif t == 'gaussian_nll':
+        # 固定 δ² 的高斯似然 ≡ 加权 MSE：L = mean(w_i·(t_i−f_i)²)，w_i=1/(σ_i²+δ²)。
+        # 权重需要逐行 σ（数据第 5 列）与 cfg 的 delta2，在 02_train 主循环内计算
+        # （并按训练集均值 w̄ 归一）；此处返回占位 MSELoss，gaussian_nll 路径不调用它。
+        return nn.MSELoss()
     elif t == 'Huber':
         return nn.HuberLoss(delta=huber_delta)
     else:
@@ -572,7 +577,7 @@ def get_optimizer(model, cfg):
 
 # ===================== 自测块 =====================
 if __name__ == '__main__':
-    configs_dir = os.path.join(PROJECT_ROOT, 'pipeline', 'configs')
+    configs_dir = os.path.join(PROJECT_ROOT, 'kan_pipeline', 'configs')
     yaml_files = sorted(
         f for f in os.listdir(configs_dir)
         if f.endswith('.yaml') or f.endswith('.yml')
