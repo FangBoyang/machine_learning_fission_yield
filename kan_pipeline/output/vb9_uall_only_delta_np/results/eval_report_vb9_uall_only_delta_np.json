@@ -1,0 +1,65 @@
+{
+  "model_info": {
+    "name": "vb9_uall_only_delta_np",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb9_uall_only_delta_np\\models\\kan_best_vb9_uall_only_delta_np.pth",
+    "architecture": [
+      16,
+      16
+    ],
+    "parameters": 9660,
+    "features": [
+      "Z_norm",
+      "A_norm",
+      "E_norm",
+      "delta_np"
+    ],
+    "target_space": "raw"
+  },
+  "eval_set": "val (held-out)",
+  "ensemble": null,
+  "uncertainty": null,
+  "metrics": {
+    "normalized_space": {
+      "r2": 0.9769614338874817,
+      "mse": 0.01660279929637909
+    },
+    "original_space": {
+      "r2": 0.9699912071228027,
+      "rmse": 0.018999939072681448,
+      "mae": 0.005927504505962133
+    },
+    "high_yield_region": {
+      "threshold": 0.002904614433646202,
+      "sample_count": 155,
+      "r2": 0.9565411806106567,
+      "rmse": 0.03793633250556387
+    }
+  },
+  "important_region": {
+    "range": [
+      3096,
+      4127
+    ],
+    "sample_count": 1031,
+    "r2": 0.9612807035446167,
+    "rmse": 0.041402434677109114,
+    "mae": 0.0190656129270792,
+    "high_yield_r2": 0.8443928956985474,
+    "high_yield_rmse": 0.07676030560198689,
+    "note": "in-sample (该区在 finetune 中属于训练集)"
+  },
+  "zero_shot_pretrained": null,
+  "data_stats": {
+    "eval_samples": 619,
+    "true_yield_range": [
+      0.0,
+      0.9154092073440552
+    ],
+    "pred_yield_range": [
+      0.0,
+      1.0793282985687256
+    ]
+  },
+  "visualization_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb9_uall_only_delta_np\\results\\eval_vb9_uall_only_delta_np_val_held-out.png",
+  "timestamp": "2026-10-17 21:52:52"
+}

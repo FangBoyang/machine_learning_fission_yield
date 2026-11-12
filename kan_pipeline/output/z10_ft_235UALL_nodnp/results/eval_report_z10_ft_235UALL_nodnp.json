@@ -1,0 +1,77 @@
+{
+  "model_info": {
+    "name": "z10_ft_235UALL_nodnp",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z10_ft_235UALL_nodnp\\models\\kan_best_z10_ft_235UALL_nodnp.pth",
+    "architecture": [
+      16,
+      16
+    ],
+    "parameters": 9222,
+    "features": [
+      "Z_norm",
+      "A_norm",
+      "E_norm"
+    ],
+    "target_space": "raw"
+  },
+  "eval_set": "val (held-out)",
+  "ensemble": null,
+  "uncertainty": null,
+  "metrics": {
+    "normalized_space": {
+      "r2": 0.9731342792510986,
+      "mse": 7.705417374381796e-06
+    },
+    "original_space": {
+      "r2": 0.9744863510131836,
+      "rmse": 0.017519208899533806,
+      "mae": 0.006962219253182411
+    },
+    "high_yield_region": {
+      "threshold": 0.002904614433646202,
+      "sample_count": 155,
+      "r2": 0.9645341038703918,
+      "rmse": 0.03427061859953005
+    }
+  },
+  "important_region": {
+    "range": [
+      3096,
+      4127
+    ],
+    "sample_count": 1031,
+    "r2": 0.959881067276001,
+    "rmse": 0.04214412487061097,
+    "mae": 0.020029552280902863,
+    "high_yield_r2": 0.877321720123291,
+    "high_yield_rmse": 0.0681562710274004,
+    "note": "in-sample (该区在 finetune 中属于训练集)",
+    "zero_shot_r2": 0.8830471038818359,
+    "zero_shot_rmse": 0.07195612641244979,
+    "zero_shot_high_yield_r2": 0.5800241231918335,
+    "finetune_gain_r2": 0.07683396339416504
+  },
+  "zero_shot_pretrained": {
+    "model": "z10_gef_isomer_nodnp",
+    "path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z10_gef_isomer_nodnp\\models\\kan_best_z10_gef_isomer_nodnp.pth",
+    "r2": 0.9230144023895264,
+    "rmse": 0.030432157176005014,
+    "mae": 0.01017848215997219,
+    "high_yield_r2": 0.8891032338142395,
+    "high_yield_rmse": 0.06060044933239456,
+    "note": "零样本：预训练基未微调直接预测（对照微调增益）"
+  },
+  "data_stats": {
+    "eval_samples": 619,
+    "true_yield_range": [
+      0.0,
+      0.9154092073440552
+    ],
+    "pred_yield_range": [
+      0.0,
+      0.9621427059173584
+    ]
+  },
+  "visualization_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z10_ft_235UALL_nodnp\\results\\eval_z10_ft_235UALL_nodnp_val_held-out.png",
+  "timestamp": "2026-10-14 22:34:53"
+}

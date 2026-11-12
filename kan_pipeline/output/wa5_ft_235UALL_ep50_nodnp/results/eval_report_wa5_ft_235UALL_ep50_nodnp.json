@@ -1,0 +1,77 @@
+{
+  "model_info": {
+    "name": "wa5_ft_235UALL_ep50_nodnp",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\wa5_ft_235UALL_ep50_nodnp\\models\\kan_best_wa5_ft_235UALL_ep50_nodnp.pth",
+    "architecture": [
+      16,
+      16
+    ],
+    "parameters": 9222,
+    "features": [
+      "Z_norm",
+      "A_norm",
+      "E_norm"
+    ],
+    "target_space": "raw"
+  },
+  "eval_set": "val (held-out)",
+  "ensemble": null,
+  "uncertainty": null,
+  "metrics": {
+    "normalized_space": {
+      "r2": 0.9883198142051697,
+      "mse": 0.013484150171279907
+    },
+    "original_space": {
+      "r2": 0.9843465685844421,
+      "rmse": 0.013722485718371978,
+      "mae": 0.004182698670774698
+    },
+    "high_yield_region": {
+      "threshold": 0.002904614433646202,
+      "sample_count": 155,
+      "r2": 0.9773120880126953,
+      "rmse": 0.027410297434140005
+    }
+  },
+  "important_region": {
+    "range": [
+      3096,
+      4127
+    ],
+    "sample_count": 1031,
+    "r2": 0.9567211866378784,
+    "rmse": 0.043772358428550456,
+    "mae": 0.019624432548880577,
+    "high_yield_r2": 0.8565819263458252,
+    "high_yield_rmse": 0.07369260889604232,
+    "note": "in-sample (该区在 finetune 中属于训练集)",
+    "zero_shot_r2": 0.8220770955085754,
+    "zero_shot_rmse": 0.08875200121597825,
+    "zero_shot_high_yield_r2": 0.31930333375930786,
+    "finetune_gain_r2": 0.13464409112930298
+  },
+  "zero_shot_pretrained": {
+    "model": "wa5_gef_isomer_ep50_nodnp",
+    "path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\wa5_gef_isomer_ep50_nodnp\\models\\kan_best_wa5_gef_isomer_ep50_nodnp.pth",
+    "r2": 0.8723585605621338,
+    "rmse": 0.039185357605817824,
+    "mae": 0.011730102822184563,
+    "high_yield_r2": 0.8149910569190979,
+    "high_yield_rmse": 0.07827314100219818,
+    "note": "零样本：预训练基未微调直接预测（对照微调增益）"
+  },
+  "data_stats": {
+    "eval_samples": 619,
+    "true_yield_range": [
+      0.0,
+      0.9154092073440552
+    ],
+    "pred_yield_range": [
+      0.0,
+      0.8142074942588806
+    ]
+  },
+  "visualization_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\wa5_ft_235UALL_ep50_nodnp\\results\\eval_wa5_ft_235UALL_ep50_nodnp_val_held-out.png",
+  "timestamp": "2026-10-17 21:24:13"
+}

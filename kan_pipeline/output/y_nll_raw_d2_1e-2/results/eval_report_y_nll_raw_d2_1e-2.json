@@ -1,0 +1,53 @@
+{
+  "model_info": {
+    "name": "y_nll_raw_d2_1e-2",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\y_nll_raw_d2_1e-2\\models\\kan_best_y_nll_raw_d2_1e-2.pth",
+    "architecture": [
+      16,
+      16
+    ],
+    "parameters": 9660,
+    "features": [
+      "Z_norm",
+      "A_norm",
+      "E_norm",
+      "delta_np"
+    ],
+    "target_space": "raw"
+  },
+  "eval_set": "train (in-sample)",
+  "ensemble": null,
+  "uncertainty": null,
+  "metrics": {
+    "normalized_space": {
+      "r2": 0.9838274717330933,
+      "mse": 3.130925961158937e-06
+    },
+    "original_space": {
+      "r2": 0.9876798391342163,
+      "rmse": 0.01000193581864082,
+      "mae": 0.003936771769076586
+    },
+    "high_yield_region": {
+      "threshold": 0.005342515185475349,
+      "sample_count": 2334,
+      "r2": 0.9821757674217224,
+      "rmse": 0.019834047321631028
+    }
+  },
+  "important_region": null,
+  "zero_shot_pretrained": null,
+  "data_stats": {
+    "eval_samples": 9333,
+    "true_yield_range": [
+      0.0,
+      0.8999999761581421
+    ],
+    "pred_yield_range": [
+      0.0,
+      0.8291244506835938
+    ]
+  },
+  "visualization_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\y_nll_raw_d2_1e-2\\results\\eval_y_nll_raw_d2_1e-2_train_in-sample.png",
+  "timestamp": "2026-10-14 15:19:24"
+}

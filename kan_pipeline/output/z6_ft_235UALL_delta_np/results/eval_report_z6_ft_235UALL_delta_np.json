@@ -1,0 +1,78 @@
+{
+  "model_info": {
+    "name": "z6_ft_235UALL_delta_np",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z6_ft_235UALL_delta_np\\models\\kan_best_z6_ft_235UALL_delta_np.pth",
+    "architecture": [
+      16,
+      16
+    ],
+    "parameters": 9660,
+    "features": [
+      "Z_norm",
+      "A_norm",
+      "E_norm",
+      "delta_np"
+    ],
+    "target_space": "raw"
+  },
+  "eval_set": "val (held-out)",
+  "ensemble": null,
+  "uncertainty": null,
+  "metrics": {
+    "normalized_space": {
+      "r2": 0.9568907618522644,
+      "mse": 1.2364260328467935e-05
+    },
+    "original_space": {
+      "r2": 0.9602184295654297,
+      "rmse": 0.021876049921265184,
+      "mae": 0.01087820716202259
+    },
+    "high_yield_region": {
+      "threshold": 0.002904614433646202,
+      "sample_count": 155,
+      "r2": 0.9494079947471619,
+      "rmse": 0.040931460618929646
+    }
+  },
+  "important_region": {
+    "range": [
+      3096,
+      4127
+    ],
+    "sample_count": 1031,
+    "r2": 0.9456560611724854,
+    "rmse": 0.04904985627880972,
+    "mae": 0.025084448978304863,
+    "high_yield_r2": 0.8299474716186523,
+    "high_yield_rmse": 0.08024417710532651,
+    "note": "in-sample (该区在 finetune 中属于训练集)",
+    "zero_shot_r2": 0.8657534718513489,
+    "zero_shot_rmse": 0.07709279649335808,
+    "zero_shot_high_yield_r2": 0.5452307462692261,
+    "finetune_gain_r2": 0.07990258932113647
+  },
+  "zero_shot_pretrained": {
+    "model": "z6_gef_isomer_delta_np",
+    "path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z6_gef_isomer_delta_np\\models\\kan_best_z6_gef_isomer_delta_np.pth",
+    "r2": 0.8779546022415161,
+    "rmse": 0.03831675322166814,
+    "mae": 0.02316039800643921,
+    "high_yield_r2": 0.8514928817749023,
+    "high_yield_rmse": 0.07012777766529323,
+    "note": "零样本：预训练基未微调直接预测（对照微调增益）"
+  },
+  "data_stats": {
+    "eval_samples": 619,
+    "true_yield_range": [
+      0.0,
+      0.9154092073440552
+    ],
+    "pred_yield_range": [
+      0.0,
+      0.9078664183616638
+    ]
+  },
+  "visualization_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z6_ft_235UALL_delta_np\\results\\eval_z6_ft_235UALL_delta_np_val_held-out.png",
+  "timestamp": "2026-10-14 18:51:11"
+}

@@ -1,0 +1,52 @@
+{
+  "model_info": {
+    "name": "z9_gef_isomer_nodnp",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z9_gef_isomer_nodnp\\models\\kan_best_z9_gef_isomer_nodnp.pth",
+    "architecture": [
+      16,
+      16
+    ],
+    "parameters": 9222,
+    "features": [
+      "Z_norm",
+      "A_norm",
+      "E_norm"
+    ],
+    "target_space": "raw"
+  },
+  "eval_set": "train (in-sample)",
+  "ensemble": null,
+  "uncertainty": null,
+  "metrics": {
+    "normalized_space": {
+      "r2": 0.9774731993675232,
+      "mse": 4.361075752967736e-06
+    },
+    "original_space": {
+      "r2": 0.9780106544494629,
+      "rmse": 0.01336234383192952,
+      "mae": 0.008451136760413647
+    },
+    "high_yield_region": {
+      "threshold": 0.005342515185475349,
+      "sample_count": 2334,
+      "r2": 0.9770433306694031,
+      "rmse": 0.022509204274126827
+    }
+  },
+  "important_region": null,
+  "zero_shot_pretrained": null,
+  "data_stats": {
+    "eval_samples": 9333,
+    "true_yield_range": [
+      0.0,
+      0.8999999761581421
+    ],
+    "pred_yield_range": [
+      0.0,
+      0.8359490036964417
+    ]
+  },
+  "visualization_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z9_gef_isomer_nodnp\\results\\eval_z9_gef_isomer_nodnp_train_in-sample.png",
+  "timestamp": "2026-10-14 22:29:09"
+}

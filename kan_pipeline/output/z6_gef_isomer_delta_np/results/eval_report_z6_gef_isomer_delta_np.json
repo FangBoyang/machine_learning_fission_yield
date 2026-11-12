@@ -1,0 +1,53 @@
+{
+  "model_info": {
+    "name": "z6_gef_isomer_delta_np",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z6_gef_isomer_delta_np\\models\\kan_best_z6_gef_isomer_delta_np.pth",
+    "architecture": [
+      16,
+      16
+    ],
+    "parameters": 9660,
+    "features": [
+      "Z_norm",
+      "A_norm",
+      "E_norm",
+      "delta_np"
+    ],
+    "target_space": "raw"
+  },
+  "eval_set": "train (in-sample)",
+  "ensemble": null,
+  "uncertainty": null,
+  "metrics": {
+    "normalized_space": {
+      "r2": 0.9488116502761841,
+      "mse": 9.909812433761545e-06
+    },
+    "original_space": {
+      "r2": 0.9489196538925171,
+      "rmse": 0.020365883097025448,
+      "mae": 0.01703031361103058
+    },
+    "high_yield_region": {
+      "threshold": 0.005342515185475349,
+      "sample_count": 2334,
+      "r2": 0.9659837484359741,
+      "rmse": 0.027399903778127798
+    }
+  },
+  "important_region": null,
+  "zero_shot_pretrained": null,
+  "data_stats": {
+    "eval_samples": 9333,
+    "true_yield_range": [
+      0.0,
+      0.8999999761581421
+    ],
+    "pred_yield_range": [
+      0.0,
+      0.8903461694717407
+    ]
+  },
+  "visualization_path": "F:\\computer_science\\machine_learning_fission_yield\\pipeline\\output\\z6_gef_isomer_delta_np\\results\\eval_z6_gef_isomer_delta_np_train_in-sample.png",
+  "timestamp": "2026-10-14 18:43:18"
+}

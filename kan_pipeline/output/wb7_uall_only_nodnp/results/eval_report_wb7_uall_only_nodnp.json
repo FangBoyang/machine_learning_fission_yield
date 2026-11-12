@@ -1,0 +1,64 @@
+{
+  "model_info": {
+    "name": "wb7_uall_only_nodnp",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\wb7_uall_only_nodnp\\models\\kan_best_wb7_uall_only_nodnp.pth",
+    "architecture": [
+      16,
+      16
+    ],
+    "parameters": 9222,
+    "features": [
+      "Z_norm",
+      "A_norm",
+      "E_norm"
+    ],
+    "target_space": "raw"
+  },
+  "eval_set": "val (held-out)",
+  "ensemble": null,
+  "uncertainty": null,
+  "metrics": {
+    "normalized_space": {
+      "r2": 0.9821957349777222,
+      "mse": 0.012830691412091255
+    },
+    "original_space": {
+      "r2": 0.9777891635894775,
+      "rmse": 0.016345950630726292,
+      "mae": 0.005028273910284042
+    },
+    "high_yield_region": {
+      "threshold": 0.002904614433646202,
+      "sample_count": 155,
+      "r2": 0.9678723812103271,
+      "rmse": 0.03261788968512507
+    }
+  },
+  "important_region": {
+    "range": [
+      3096,
+      4127
+    ],
+    "sample_count": 1031,
+    "r2": 0.9641631841659546,
+    "rmse": 0.03983151035149677,
+    "mae": 0.018241630867123604,
+    "high_yield_r2": 0.8746347427368164,
+    "high_yield_rmse": 0.06889862852051694,
+    "note": "in-sample (该区在 finetune 中属于训练集)"
+  },
+  "zero_shot_pretrained": null,
+  "data_stats": {
+    "eval_samples": 619,
+    "true_yield_range": [
+      0.0,
+      0.9154092073440552
+    ],
+    "pred_yield_range": [
+      0.0,
+      0.9634289741516113
+    ]
+  },
+  "visualization_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\wb7_uall_only_nodnp\\results\\eval_wb7_uall_only_nodnp_val_held-out.png",
+  "timestamp": "2026-10-17 22:13:24"
+}

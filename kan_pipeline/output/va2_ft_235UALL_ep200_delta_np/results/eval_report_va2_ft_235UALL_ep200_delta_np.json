@@ -1,0 +1,78 @@
+{
+  "model_info": {
+    "name": "va2_ft_235UALL_ep200_delta_np",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\va2_ft_235UALL_ep200_delta_np\\models\\kan_best_va2_ft_235UALL_ep200_delta_np.pth",
+    "architecture": [
+      16,
+      16
+    ],
+    "parameters": 9660,
+    "features": [
+      "Z_norm",
+      "A_norm",
+      "E_norm",
+      "delta_np"
+    ],
+    "target_space": "raw"
+  },
+  "eval_set": "val (held-out)",
+  "ensemble": null,
+  "uncertainty": null,
+  "metrics": {
+    "normalized_space": {
+      "r2": 0.9847437739372253,
+      "mse": 0.017612552270293236
+    },
+    "original_space": {
+      "r2": 0.9773133397102356,
+      "rmse": 0.01652012072944759,
+      "mae": 0.00522472383454442
+    },
+    "high_yield_region": {
+      "threshold": 0.002904614433646202,
+      "sample_count": 155,
+      "r2": 0.9671074748039246,
+      "rmse": 0.03300388245068709
+    }
+  },
+  "important_region": {
+    "range": [
+      3096,
+      4127
+    ],
+    "sample_count": 1031,
+    "r2": 0.9672546982765198,
+    "rmse": 0.03807473629292209,
+    "mae": 0.016299797222018242,
+    "high_yield_r2": 0.8866416811943054,
+    "high_yield_rmse": 0.06551619760398181,
+    "note": "in-sample (该区在 finetune 中属于训练集)",
+    "zero_shot_r2": 0.8900808095932007,
+    "zero_shot_rmse": 0.06975879805589935,
+    "zero_shot_high_yield_r2": 0.6247225999832153,
+    "finetune_gain_r2": 0.07717388868331909
+  },
+  "zero_shot_pretrained": {
+    "model": "va2_gef_isomer_ep200_delta_np",
+    "path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\va2_gef_isomer_ep200_delta_np\\models\\kan_best_va2_gef_isomer_ep200_delta_np.pth",
+    "r2": 0.9148653745651245,
+    "rmse": 0.032002293623043215,
+    "mae": 0.010483698919415474,
+    "high_yield_r2": 0.8766508102416992,
+    "high_yield_rmse": 0.06391231549468772,
+    "note": "零样本：预训练基未微调直接预测（对照微调增益）"
+  },
+  "data_stats": {
+    "eval_samples": 619,
+    "true_yield_range": [
+      0.0,
+      0.9154092073440552
+    ],
+    "pred_yield_range": [
+      0.0,
+      0.9412080645561218
+    ]
+  },
+  "visualization_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\va2_ft_235UALL_ep200_delta_np\\results\\eval_va2_ft_235UALL_ep200_delta_np_val_held-out.png",
+  "timestamp": "2026-10-17 21:06:06"
+}

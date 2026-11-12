@@ -1,0 +1,259 @@
+{
+  "ensemble": {
+    "name": "vb_ens_seed_uall_only_delta_np",
+    "n_members": 10,
+    "members": [
+      "vb1_uall_only_delta_np",
+      "vb2_uall_only_delta_np",
+      "vb3_uall_only_delta_np",
+      "vb4_uall_only_delta_np",
+      "vb5_uall_only_delta_np",
+      "vb6_uall_only_delta_np",
+      "vb7_uall_only_delta_np",
+      "vb8_uall_only_delta_np",
+      "vb9_uall_only_delta_np",
+      "vb10_uall_only_delta_np"
+    ],
+    "missing_members": [],
+    "dropped_members": [],
+    "eval_set": "val (held-out)",
+    "n_samples": 619,
+    "average_space": "original",
+    "methods": [
+      "mean_equal"
+    ],
+    "canonical_method": "mean_equal"
+  },
+  "per_member": [
+    {
+      "name": "vb1_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb1_uall_only_delta_np\\models\\kan_best_vb1_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.969807763070591,
+      "rmse": 0.019057924822392165,
+      "mae": 0.005869140036548674,
+      "high_yield_r2": 0.9562398421468172,
+      "high_yield_rmse": 0.03806763154749075
+    },
+    {
+      "name": "vb2_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb2_uall_only_delta_np\\models\\kan_best_vb2_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.9695137192122142,
+      "rmse": 0.019150503052183507,
+      "mae": 0.005912490875914229,
+      "high_yield_r2": 0.9558260515933974,
+      "high_yield_rmse": 0.03824718944699316
+    },
+    {
+      "name": "vb3_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb3_uall_only_delta_np\\models\\kan_best_vb3_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.9730157870362037,
+      "rmse": 0.01801701507261781,
+      "mae": 0.005658204122490301,
+      "high_yield_r2": 0.9609455047192135,
+      "high_yield_rmse": 0.035962670342249675
+    },
+    {
+      "name": "vb4_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb4_uall_only_delta_np\\models\\kan_best_vb4_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.9700267032307457,
+      "rmse": 0.018988699461305256,
+      "mae": 0.0059565067947368894,
+      "high_yield_r2": 0.9565630867893931,
+      "high_yield_rmse": 0.037926773211888705
+    },
+    {
+      "name": "vb5_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb5_uall_only_delta_np\\models\\kan_best_vb5_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.9652667379401164,
+      "rmse": 0.020440934685622077,
+      "mae": 0.006335848586885291,
+      "high_yield_r2": 0.9496396101929001,
+      "high_yield_rmse": 0.040837670314710785
+    },
+    {
+      "name": "vb6_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb6_uall_only_delta_np\\models\\kan_best_vb6_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.9778268032777035,
+      "rmse": 0.01633210333403787,
+      "mae": 0.0055867553238043806,
+      "high_yield_r2": 0.9679325685453316,
+      "high_yield_rmse": 0.0325873094534807
+    },
+    {
+      "name": "vb7_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb7_uall_only_delta_np\\models\\kan_best_vb7_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.9744455715974328,
+      "rmse": 0.01753319446063548,
+      "mae": 0.0055397954323658585,
+      "high_yield_r2": 0.9630092195848025,
+      "high_yield_rmse": 0.034999606707584535
+    },
+    {
+      "name": "vb8_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb8_uall_only_delta_np\\models\\kan_best_vb8_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.9733471384009448,
+      "rmse": 0.017906053843128475,
+      "mae": 0.005952039970927461,
+      "high_yield_r2": 0.9613986998121995,
+      "high_yield_rmse": 0.035753402965262804
+    },
+    {
+      "name": "vb9_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb9_uall_only_delta_np\\models\\kan_best_vb9_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.9699912100326061,
+      "rmse": 0.018999938970151013,
+      "mae": 0.005927504735788612,
+      "high_yield_r2": 0.9565411881284164,
+      "high_yield_rmse": 0.03793633237290982
+    },
+    {
+      "name": "vb10_uall_only_delta_np",
+      "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb10_uall_only_delta_np\\models\\kan_best_vb10_uall_only_delta_np.pth",
+      "n_params": 9660,
+      "r2": 0.9776760224575267,
+      "rmse": 0.016387539536802106,
+      "mae": 0.005319637539519631,
+      "high_yield_r2": 0.9676565356396603,
+      "high_yield_rmse": 0.032727262901887134
+    }
+  ],
+  "ensemble_metrics": {
+    "mean_equal": {
+      "r2": 0.9828055234279769,
+      "rmse": 0.014382104628140375,
+      "mae": 0.004573863297159592,
+      "high_yield_r2": 0.9750920504425348,
+      "high_yield_rmse": 0.02872006417301318,
+      "high_yield_threshold": 0.002904614550061524
+    }
+  },
+  "best_single": {
+    "name": "vb6_uall_only_delta_np",
+    "model_path": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb6_uall_only_delta_np\\models\\kan_best_vb6_uall_only_delta_np.pth",
+    "n_params": 9660,
+    "r2": 0.9778268032777035,
+    "rmse": 0.01633210333403787,
+    "mae": 0.0055867553238043806,
+    "high_yield_r2": 0.9679325685453316,
+    "high_yield_rmse": 0.0325873094534807
+  },
+  "gain_vs_best_single": {
+    "r2": 0.004978720150273341,
+    "high_yield_r2": 0.007159481897203168
+  },
+  "consistency": {
+    "val_indices_identical": true,
+    "x_eval_identical": true,
+    "scalers_identical": true,
+    "target_space": [
+      "raw"
+    ],
+    "target_power": [
+      0.35
+    ]
+  },
+  "uncertainty": {
+    "canonical_method": "mean_equal",
+    "sigma_ddof": 1,
+    "overall": {
+      "label": "all",
+      "n": 619,
+      "coverage_1sigma": 0.8336025848142165,
+      "coverage_2sigma": 0.9402261712439418,
+      "target_1sigma": 0.6827,
+      "target_2sigma": 0.9545,
+      "k_68": 0.6573632723072302,
+      "k_95": 2.149223378170848,
+      "z_rms": 1.5954236074958128,
+      "sigma_mean": 0.00456271256105958,
+      "abs_err_mean": 0.004573863297159592
+    },
+    "high_yield": {
+      "label": "high_yield",
+      "n": 155,
+      "coverage_1sigma": 0.6193548387096774,
+      "coverage_2sigma": 0.8516129032258064,
+      "target_1sigma": 0.6827,
+      "target_2sigma": 0.9545,
+      "k_68": 1.196857928266349,
+      "k_95": 2.9885992682431874,
+      "z_rms": 2.1781968763542636,
+      "sigma_mean": 0.017643615708733053,
+      "abs_err_mean": 0.01773952640367732
+    },
+    "bins": [
+      {
+        "bin": 1,
+        "n": 123,
+        "y_min": 0.0,
+        "y_max": 4.6200001289908865e-12,
+        "y_mean": 3.2821307459471934e-13,
+        "sigma_mean": 1.1758196313240417e-05,
+        "abs_err_mean": 5.156717028148173e-06,
+        "coverage_1sigma": 1.0,
+        "sigma_over_abs_err": 2.2801709399716468
+      },
+      {
+        "bin": 2,
+        "n": 124,
+        "y_min": 4.789999993870531e-12,
+        "y_max": 1.589999953921506e-07,
+        "y_mean": 2.091025518341698e-08,
+        "sigma_mean": 1.2201368475930839e-05,
+        "abs_err_mean": 5.64758148234061e-06,
+        "coverage_1sigma": 1.0,
+        "sigma_over_abs_err": 2.1604590414646037
+      },
+      {
+        "bin": 3,
+        "n": 124,
+        "y_min": 1.700000069604357e-07,
+        "y_max": 4.059999992023222e-05,
+        "y_mean": 8.712201611779569e-06,
+        "sigma_mean": 0.0001007799291523604,
+        "abs_err_mean": 0.00014962417015939886,
+        "coverage_1sigma": 0.8709677419354839,
+        "sigma_over_abs_err": 0.6735538051438928
+      },
+      {
+        "bin": 4,
+        "n": 124,
+        "y_min": 4.2100000428035855e-05,
+        "y_max": 0.009864257648587227,
+        "y_mean": 0.0018527579742083381,
+        "sigma_mean": 0.0014455207754077446,
+        "abs_err_mean": 0.0013075046665450985,
+        "coverage_1sigma": 0.6935483870967742,
+        "sigma_over_abs_err": 1.1055568766934765
+      },
+      {
+        "bin": 5,
+        "n": 124,
+        "y_min": 0.009914970025420189,
+        "y_max": 0.9154092073440552,
+        "y_mean": 0.1752632554290035,
+        "sigma_mean": 0.02120660129107163,
+        "abs_err_mean": 0.021364538942678687,
+        "coverage_1sigma": 0.6048387096774194,
+        "sigma_over_abs_err": 0.9926074860763059
+      }
+    ],
+    "corr_sigma_yield": 0.8509684573676395,
+    "note": "σ = 成员间标准差（认知不确定度代理）；覆盖良好时 cov1≈68%、cov2≈95%、z_rms≈1。k_68/k_95 = 使覆盖率达到 68%/95% 所需的 σ 缩放系数。"
+  },
+  "outputs": {
+    "perpoint_csv": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb_ens_seed_uall_only_delta_np\\results\\ensemble_perpoint_vb_ens_seed_uall_only_delta_np.csv",
+    "figure": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb_ens_seed_uall_only_delta_np\\results\\ensemble_sigma_vb_ens_seed_uall_only_delta_np.png",
+    "summary_md": "F:\\computer_science\\machine_learning_fission_yield\\kan_pipeline\\output\\vb_ens_seed_uall_only_delta_np\\results\\ensemble_summary_vb_ens_seed_uall_only_delta_np.md"
+  },
+  "timestamp": "2026-10-17 22:20:10"
+}
