@@ -1,92 +1,127 @@
-# Bayesian KAN（KAN-BNN）调研 — 2026-09-08
+# Bayesian KAN（BKAN）调研 — 更新版 2026-09-18
 
-调研目的：第三条路「换成 Bayesian-KAN」是否已有成熟论文/代码可直接使用。
+调研目的：决定尝试 BKAN 后，找可用的论文 + 代码库，并判断哪条线最贴合本项目
+（KAN 回归，输入 Z/A/E[/delta_np]，产额跨 23 个数量级，需要 UQ，CPU/暂无稳定 GPU）。
 
-**结论：有论文，但生态极薄。没有任何一个是 pykan (B-spline KAN) 的直接扩展，也没有维护良好的库。**
-
----
-
-## 一、论文
-
-### 1. Bayesian_KANs / BKAN — Hassan (2024)
-
-- arXiv:2408.02706，2024-08-05，cs.LG，单作者 Masoud Muhammed Hassan
-- 期刊版：*Physica A*, 2025-12, DOI `10.1016/j.physa.2025.131041`
-  （"Bayesian Kolmogorov-Arnold networks: Uncertainty-aware ..."）
-- 方法：把**稀疏变分高斯过程 (SVGP)** 推断与 KAN 结合
-  （Semantic Scholar 摘要原文："A framework integrating sparse variational Gaussian process (SVGP) inference with the Kolmogorov–Arnold ..."）
-- 实验：Pima Indians Diabetes、Cleveland Heart Disease —— **两个医学小数据集的分类任务**
-- 声称可分离 aleatoric / epistemic uncertainty，并显著减轻过拟合
-- ⚠️ 与本项目差异大（分类 vs 回归跨 13 个数量级）；arXiv 仅 v1，未挂代码
-
-### 2. Bayesian (Higher Order) ReLU-KAN — Giroux & Fanelli (2024) ★ 最"正规"的贝叶斯 KAN
-
-- arXiv:2410.01687v2（2024-10-03），William & Mary
-- 已发表：*IOP Mach. Learn.: Sci. Technol.*, 2025-03, DOI `10.1088/2632-2153/adbeb7`
-- 自称 "the first method of uncertainty quantification in the domain of KANs"
-- **方法细节**：
-  - 对基函数的起止点参数 `s_i, e_i` 做变分推断：`ŝ = μ(s) + σ(s)⊙ε`，`ê = μ(e) + σ(e)⊙ε`，ε 为完全分解高斯
-  - 权重 `W` 用**分层变分后验**：`q(W) = ∫ q(W|z) q(z) dz`，z 只乘性地作用于均值；
-    因不可解，用辅助分布 `r(z|W)` 构造熵的近似下界（增广概率空间中的变分推断），
-    `r(z|W)` 用 **inverse normalizing flows** 参数化；KL 项作为正则加入 loss
-  - **aleatoric**：高斯对数似然，`L = 1/N Σ ½(e^{-r}‖u−û‖² + r)`，`r = log σ²`（即异方差似然），
-    并且 σ(x) 由**另一个 surrogate Bayesian KAN** 建模，而不是双头输出
-- 实验：1D 函数拟合 + 随机 PDE（Stochastic Poisson / Helmholtz）
-- **作者自述 Limitations（原文引用）**：
-  > "the selection of the hyperparameters of the Bayesian-HRKAN itself can be finicky and
-  > we find KANs in general are generally more tricky to train than traditional neural networks"
-  另外：拟合 aleatoric 项会引入额外优化困难，需要 reset optimizer state 才能把 surrogate 模型
-  从局部极小扰动出来。
-- **算力（论文 Tab.4 原文）**：单卡 NVIDIA A40、PyTorch 2.4.0、CUDA 12.1；
-  推理 10k samples 时，一个 **[1,1] 的网络就要 ~24 GB 显存**（PDE 的 [2,2,1] 是 16–26 GB）
-- 代码：https://github.com/wmdataphys/Bayesian-HR-KAN （8 stars, 8 commits，只有 Poisson/Helmholtz 两个 notebook）
-
-### 3. DKL-KAN — Zinage, Mondal, Sarkar (2024) ★ 可能最适配本项目
-
-- arXiv:2407.21176，"DKL-KAN: Scalable Deep Kernel Learning using Kolmogorov-Arnold Networks"
-- 方法：KAN 作特征提取器 + **高斯过程作最后一层**，用**边际似然**联合优化核超参；
-  大数据用 KISS-GP（结构化插值）加速
-- **论文明确结论（原文）**：
-  > "DKL-KAN outperforms DKL-MLP on datasets with a **low number of observations**.
-  > Conversely, DKL-MLP exhibits better scalability and higher test prediction accuracy on
-  > datasets with a large number of observations."
-- 另外专门评测了 "modeling discontinuities and accurately estimating prediction uncertainty"
-- 对本项目的意义：
-  - 235UALL 只有 3096 行 / val 619 → 正落在"少样本"区间
-  - GP 天然支持**逐点噪声** → GEF 与实验数据可设不同 σ（直接就是"第一条路"）
-  - GP 给**协方差**，不只是对角误差棒（裂变产额评价通常要协方差）
-  - 标定比 BNN 容易调
+> 上一版为 2026-09-08。本次更新修正/补充了 4 处，见 §0。
 
 ---
 
-## 二、代码库（2026-09-08 实测）
+## §0 本次更新要点（相比 09-08 版）
 
-| 仓库 | stars | commits | 推断后端 | 基函数 | 评价 |
+1. **新发现 `sungjuGit/svgp-kan`（★ 最佳候选）** —— 09-08 版**漏掉**了这条线。它是唯一
+   「论文 + 可用库 + 持续维护 + 回归/UQ 原生」四者兼备的方案。见 §2、§3。
+2. **DKL-KAN 代码确认未发布**：`github.com/shrenikvz/dkl-kan` → **404**（论文原文写
+   "will be made available upon publication"，截至 2026-09-18 仍无）。
+3. **核实 `VldMat/Bayesian-KAN`**：`bkan.py` 顶部是 `from kan import *`（依赖 pykan），
+   但**基函数是自带的高斯 RBF**（`B=exp(-½((z-c)/w)²)`），**不是 pykan 的 B-spline**；
+   且整体是**分类**框架（Brier/ECE/accuracy）。
+4. **核实 `HuggingPhotonic/Bayesian_KAN`**：`requirements.txt` 只有
+   `tqdm/numpy/matplotlib/torch` —— **完全不依赖 pykan**，自带 bspline/chebyshev/wavelet/rbf 四种基。
+
+---
+
+## §1 论文（四条技术线）
+
+| # | 论文 | 方法 | 基函数 | 任务 | 对本项目 |
 |---|---|---|---|---|---|
-| `wmdataphys/Bayesian-HR-KAN` | 8 | 8 | VI + 正态化流 | ReLU-KAN | 论文官方代码；只含 PDE notebook；**非 B-spline，与 pykan 不通** |
-| `HuggingPhotonic/Bayesian_KAN` | 0 | 15 | **VI / Laplace / Metropolis / HMC** | bspline / chebyshev / wavelet / rbf | 后端最全、有 CLI + benchmark；但属光子学(MZI)副产品，目录含 `debug_vi_loss.py` / `diagnose_kl.py` / `check_convergence.py`（作者本身在跟训练稳定性斗争） |
-| `VldMat/Bayesian-KAN` | 0 | 4 | 复现 Hassan(2025) | — | **亮点：discrete feature router + spike-and-slab discrete spline**，专门处理离散输入 ↔ 对应本项目 delta_np 四分支离散特征的问题 |
-| `9000git/BayesianKAN_GOX-RHP` | 0 | — | — | — | 化工方向，不相关 |
+| 1 | **Hassan, Bayesian-KANs**<br>arXiv 2408.02706 (2024-08)<br>期刊版 *Physica A* 680:131041 (2025-12)<br>DOI 10.1016/j.physa.2025.131041 | SVGP 推断 + KAN | RBF 型控制点 | 分类（Pima 糖尿病、Cleveland 心脏病） | 可分离 aleatoric/epistemic；但**分类**、无代码 |
+| 2 | **Giroux & Fanelli, Bayesian-(HR)-KAN**<br>arXiv 2410.01687<br>期刊版 *IOP MLST* (2025-03)<br>DOI 10.1088/2632-2153/adbeb7 | 变分推断 + 正态化流<br>（对 spline 起止点 `s,e` + 分层后验 `q(W)=∫q(W\|z)q(z)`，`r(z\|W)` 用 inverse flow） | ReLU-KAN | 回归（1D 拟合、随机 PDE） | 自称"KAN 领域首个 UQ 方法"；但作者自述**超参 finicky**，`[1,1]` 网络 10k 采样推理需 **~24 GB 显存** |
+| 3 | **DKL-KAN**<br>arXiv 2407.21176 (Zinage et al.) | KAN 当特征提取器 + **GP 作最后一层**，联合优化边际似然；KISS-GP 加速 | Efficient-KAN(Blealtan) | 回归（UCI，n=1066~53.5k） | **少样本(n 小)时优于 DKL-MLP**；给协方差、逐点噪声、标定易。**但代码未发布** |
+| 4 | **SVGP-KAN** ★<br>arXiv 2512.00260 (建库)<br>arXiv 2512.05306 / *IOP MLST* 7(2):025042 (UQ 研究)<br>+ 流场重建应用 (2026-06) | KAN 拓扑 + **稀疏变分 GP**（M 个诱导点 + 解析矩匹配），O(N³)→O(NM²)，**准线性** | 每条边一个单变量 SVGP（RBF 核） | **回归 + UQ**（SciML：流场重建、对流扩散多步预测、OOD） | **最贴合**。见 §3 |
 
-GitHub 全站检索 "bayesian kolmogorov" / "bayesian KAN" / "bkan"：KAN 相关专用仓库 **最高 star = 8**。
-对比 pykan 本身 20k+ stars ⇒ 该方向**尚未形成可依赖的基础设施**。
+### 论文层面的一句话结论
+- 只有 **(2) 和 (4)** 是"真·回归 + UQ"的 BKAN。
+- (2) 算力奢侈且调参难；(4) 有库、可跑、且专门面 SciML。
+- (1) 是分类；(3) 无代码。
 
 ---
 
-## 三、对本项目的判断
+## §2 代码库实测（2026-09-18）
 
-1. **没有 drop-in 方案**。可选三条：
-   - (a) 用 `HuggingPhotonic/Bayesian_KAN`（后端最全、含 bspline 基），自己接 01/03/04/05；
-   - (b) 自己给 pykan 加变分参数（spline coef + 网格当均值，加 σ 参数 + KL 项），
-     但需处理 `update_grid` 会改变参数空间的问题（贝叶斯要求固定参数空间）；
-   - (c) **DKL-KAN 路线**：保留现有 KAN 作特征提取器，最后一层换 GP —— 对现有 pipeline 破坏最小。
+| 仓库 | 最近提交 | 依赖 | 基函数 | 任务 | 推断后端 | 评价 |
+|---|---|---|---|---|---|---|
+| **`sungjuGit/svgp-kan`** ★ | **2026-03-16**（活跃） | **纯 torch/numpy/matplotlib**（无 pykan） | 自带 SVGP 单变量核(RBF) | **回归+UQ**（`GPKANRegressor`, `gaussian_nll_loss`） | **SVGP/ELBO** | **首选**：`pip install .`，`mu,std=model.predict(X)`，含 ARD、诱导点、CLI 示例 |
+| `HuggingPhotonic/Bayesian_KAN` | 2025-11-07 | tqdm/numpy/matplotlib/torch（**无 pykan**） | bspline/chebyshev/wavelet/rbf | 回归（1D/2D 函数拟合） | **VI/Laplace/Metropolis/HMC** | 后端最全、自带 CLI+benchmark；但属光子学副产品，作者在跟训练稳定性斗争（含 `debug_vi_loss.py`/`diagnose_kl.py`） |
+| `VldMat/Bayesian-KAN` | 2026-06-29 ~ 07-07 | **`from kan import *`**(pykan) + 自带 RBF 基 | 自带**高斯 RBF**（非 B-spline）+ spike-and-slab | **分类**（医学 UCI / Forest Cover） | 均值场 VI | 亮点：`FeatureRouter` 自动把 **0/1 特征**路由到 spike-and-slab；但本项目的 Z/A/E 标准化后非 0/1，router 不会触发 |
+| `wmdataphys/Bayesian-HR-KAN` | — | torch | ReLU-KAN | PDE | VI+flow | 论文官方码；非 B-spline；只带 PDE notebook |
+| `shrenikvz/dkl-kan` | — | — | — | — | — | **404，未发布** |
 
-2. **算力是硬门槛**。参考 HR-KAN：[1,1] 网络 10k 采样推理需 ~24 GB 显存。
-   本项目现状：CPU 训练，GEF 单 seed 20–130 分钟 ⇒ 带正态化流/HMC 的贝叶斯版本在 CPU 上基本不可行。
-   **必须先解决 GPU。**
+GitHub 全站 "bayesian kolmogorov" / "bayesian KAN" / "bkan" 相关专用仓库：star 数普遍 0–8，
+对比 pykan 本身 2 万+ ⇒ 该方向**没有成熟基础设施**，必须"拿库改"或"自己加变分层"。
 
-3. **DKL-KAN 性价比可能高于 pure Bayesian-KAN**（少样本占优、标定易、逐点噪声、给协方差），
-   除非有明确理由必须要"参数的后验分布"本身。
+---
 
-4. **无论选哪条，λ_GEF 加权扫描仍应先做**：它给出的"GEF 该占多大权重"，
-   正是贝叶斯框架里 σ_GEF / 先验缩放系数的初值。
+## §3 为什么 SVGP-KAN 最贴合本项目
+
+1. **回归 + UQ 是它的一等公民**：`gaussian_nll_loss(mean,var,target)`，输出 `(mu,std)`。
+   我们的基线 UQ 是 6-seed 集成的 σ，在高产区**低估约 2.8 倍**（1σ 覆盖率 0.35 vs 目标 0.68），
+   正好拿它当对照。
+2. **⚠ 修正（2026-09-18 源码核实）**：该库的观测噪声是**全局标量**，**不是逐点 σ**。
+   `regressor.py` 里 `self.likelihood_log_var = nn.Parameter(torch.tensor(-2.0))`（0 维），
+   损失用 `y_var = f_var + exp(likelihood_log_var)`。所以「GEF 低噪 / 235UALL 高噪设不同 σ」
+   **开箱做不到**，必须自己改（把 `likelihood_log_var` 改成 [N,1] 或 GEF/235UALL 两个标量，
+   NLL 用逐样本 σ）——改动约 20 行。
+   其 Study A「异方差噪声标定」指的是**模型能对异方差数据给出被标定的区间**（认知部分），
+   **不是**似然带逐点噪声。这条恰好可作为本项目的**改造点/论文增量**，但不算"免费午餐"。
+3. **ARD + permutation importance**：能直接回答 **delta_np 到底有没有用**
+   —— 对应我们 v(有 delta_np) vs w(无 delta_np) 的分歧（w 的 R² 反而更高那件事）。
+4. **可扩展**：诱导点使复杂度准线性；GEF 9333 行 / 235UALL 4127 行都在轻松范围内。
+5. **纯 torch**，与现有 `fpy_kan` 环境（torch 已装）不冲突，可与 pykan 并行存在，
+   不需要把 01/02/03/04 全推翻。
+6. **区分 aleatoric / epistemic** —— 正是裴老师说的"学界看重不确定性"的点。
+
+### 需要注意的差异 / 风险
+- **不是 pykan 的 B-spline**：它是"每条边一个单变量 SVGP（RBF 核）"的 KAN 拓扑。
+  因此**不能**直接复用现有 `models/kan_*.pth`，是**新模型**（但数据/评估/画图可复用）。
+- 单作者、库还很年轻（v0.3/0.4，2025-11 起）；提交记录里有
+  "mean field approximation bugs"、"further fixes for mean field approximation bugs"、
+  "bug fixes and strict mean field option" ⇒ **上手前应先跑通它的 `examples/` 复现**，
+  确认 ELBO 实现无误再上本项目数据。
+- 项目当前以 CPU 为主；SVGP 的诱导点数量 M 与 batch 会决定显存/内存开销，需实测。
+
+---
+
+### §3.7 源码核实的关键 API 事实（2026-09-18 读 `regressor.py`/`model.py`/`layers.py`）
+
+- **接口**：`GPKANRegressor(hidden_layers=[in,...,1], kernel='rbf', num_inducing=20, device='cpu')`；
+  `fit(X, y, epochs, lr, sparsity_weight, kl_weight, use_kl, noise_lower_bound, verbose)`；
+  `predict(X, return_std=True, include_likelihood=True)` → `(mu, std)` numpy。
+- **诱导点固定在 `[z_min, z_max] = [-1.5, 1.5]` 均匀初始化，且 `forward()` 不做任何输入归一化**
+  （RBF 直接吃原始 x_mean）。⇒ **输入必须已在 ~N(0,1)**。本项目 Z/A/E/delta_np 已标准化，**天然兼容**；
+  若喂原始 Z=92/A=235 会直接失效。可按需调 `z_min/z_max`。
+- **认知/偶然不确定性可拆**：`include_likelihood=True` → `std=sqrt(f_var+obs_noise)`（总）；
+  `include_likelihood=False` → `std=sqrt(f_var)`（纯 epistemic）。这是本项目 UQ 叙事的直接抓手。
+- **参数账**：每个 edge 有 `z(M) + q_mu(M) + q_log_var(M) + log_scale + log_variance ≈ 3M+2` 参数；
+  KAN `[4,h,1]` 有 `5h` 条 edge。故 M 是"分辨率旋钮"，与 pykan 的 grid 类似但更贵：
+  `h=12, M=64` → 60 edges × 194 ≈ 11.6k 参数（≈ GEF 9333 量级）。**建议 h 取小（8~16），M 取 32~128。**
+- **无 save/load 封装**，但 `regressor.model` 是 `nn.Module` → `state_dict()` 可直接用于两阶段迁移；
+  `likelihood_log_var` 需单独存取。
+- `explain()` / `layer.get_relevance()` 给 ARD 重要性（按输入特征）→ 可直接回答 delta_np 之争。
+- `strict_mean_field` 默认 False（用 clamping 启发式）；历史多次修 mean-field bug ⇒ **先跑 examples 再上项目数据**。
+
+## §4 建议的落地顺序
+
+1. **先验证库**：在 `fpy_kan` 环境里 `pip install .`，跑通 `examples/` 里的回归 + UQ study，
+   确认 `predict()` 的 std 可信（覆盖率/标定曲线）。
+2. **最小移植**：拿现有 01 的 `preprocessed_*.pkl`（3 输入或 4 输入），
+   用 `GPKANRegressor(hidden_layers=[?,?,1])` 直接训 235UALL，
+   和现有 6-seed 集成基线比 **1σ/2σ 覆盖率**与**高产区 R²**。
+3. **再上两阶段**：GEF 预训练 → 235UALL finetune 时，
+   给两个数据集设不同似然 σ（= 第一/第二条路），观察 GEF 话语权是否被自动削弱。
+4. **横向对照**：若库的 ELBO 有问题，再退到 `HuggingPhotonic/Bayesian_KAN`（bspline+VI，
+   更接近 pykan 的基，且不依赖 pykan）。
+5. **λ_GEF 权重扫描仍应并行做**：它给出的"GEF 该占多大权重"，正是 §3.2 里 σ_GEF 的初值。
+
+---
+
+## §5 参考链接
+
+- Hassan: https://arxiv.org/abs/2408.02706 ；期刊 https://doi.org/10.1016/j.physa.2025.131041
+- Bayesan-HR-KAN: https://arxiv.org/abs/2410.01687 ；码 https://github.com/wmdataphys/Bayesian-HR-KAN
+- DKL-KAN: https://arxiv.org/abs/2407.21176 （**码未发布**）
+- SVGP-KAN: https://arxiv.org/abs/2512.00260 ；UQ: https://arxiv.org/abs/2512.05306 ；
+  IOP: https://doi.org/10.1088/2632-2153/ae5502 ；码 https://github.com/sungjuGit/svgp-kan
+- HuggingPhotonic: https://github.com/HuggingPhotonic/Bayesian_KAN
+- VldMat: https://github.com/VldMat/Bayesian-KAN
+- 总览: https://github.com/Xatta-Trone/awesome-kan
