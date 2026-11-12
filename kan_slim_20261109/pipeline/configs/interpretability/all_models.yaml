@@ -1,0 +1,5 @@
+inherit: exploratory.yaml
+models:
+  seeds: [1, 2, 3, 4, 5, 6]
+transfer_controls:
+  prepare: true

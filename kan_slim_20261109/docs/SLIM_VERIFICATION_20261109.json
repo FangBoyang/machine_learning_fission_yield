@@ -1,0 +1,82 @@
+{
+  "verified_on": "2026-11-09",
+  "isolated_bundle_root": "D:\\claude code test\\kan\\exports\\kan_slim_20261109\\kan",
+  "original_output_not_used": true,
+  "python_environment": "Existing project environment; not a fresh dependency installation",
+  "target_model_count": 6,
+  "source_model_count": 8,
+  "source_metrics": {
+    "source_rmse": 0.23314286847852914,
+    "cv_rmse": 0.3242299883937626,
+    "folds": [
+      {
+        "fold": 1,
+        "energy": 0.5999999842157144,
+        "rmse": 0.40681791779595594
+      },
+      {
+        "fold": 2,
+        "energy": 1.9999999816857137,
+        "rmse": 0.2346516901676242
+      },
+      {
+        "fold": 3,
+        "energy": 4.000000008071428,
+        "rmse": 0.25389448317207364
+      },
+      {
+        "fold": 4,
+        "energy": 6.000000034457141,
+        "rmse": 0.31915607578203326
+      },
+      {
+        "fold": 5,
+        "energy": 7.999999990842856,
+        "rmse": 0.4390779026871214
+      },
+      {
+        "fold": 6,
+        "energy": 10.000000017228569,
+        "rmse": 0.134518154234947
+      },
+      {
+        "fold": 7,
+        "energy": 11.999999973614283,
+        "rmse": 0.3716259085931394
+      }
+    ],
+    "scope": "Recomputed saved full/fold models; not rerunning dictionary selection or creating independent validation"
+  },
+  "figures": [
+    {
+      "file": "01_Z52_energy.png",
+      "pixels_identical_to_original": true
+    },
+    {
+      "file": "02_anchor_fit.png",
+      "pixels_identical_to_original": true
+    },
+    {
+      "file": "03_energy_slices.png",
+      "pixels_identical_to_original": true
+    },
+    {
+      "file": "04_decay_and_tails.png",
+      "pixels_identical_to_original": true
+    },
+    {
+      "file": "05_capacity_tradeoff.png",
+      "pixels_identical_to_original": true
+    },
+    {
+      "file": "06_components_48.png",
+      "pixels_identical_to_original": true
+    }
+  ],
+  "refit_working48": {
+    "rmse": 0.2902581151209061,
+    "minimum_yield": -0.17569981695606243,
+    "prediction_max_difference": 0.0
+  },
+  "new_scientific_conclusion": false
+}

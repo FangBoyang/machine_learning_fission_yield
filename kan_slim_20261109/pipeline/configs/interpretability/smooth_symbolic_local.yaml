@@ -1,0 +1,4 @@
+inherit: smooth_symbolic.yaml
+windows:
+  width: 25
+  stride: 12

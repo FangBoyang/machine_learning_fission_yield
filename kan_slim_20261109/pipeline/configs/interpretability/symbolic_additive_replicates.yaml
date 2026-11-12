@@ -1,0 +1,4 @@
+inherit: symbolic_additive.yaml
+# Same library/thresholds as seed-1 development, applied to remaining seeds.
+models:
+  seeds: [2, 3, 4, 5, 6]

@@ -1,0 +1,13 @@
+inherit: all_models.yaml
+# Existing checkpoint analysis only; do not prepare or launch training controls.
+transfer_controls:
+  prepare: false
+audit:
+  reproduce: false
+observables:
+  energy_unit: MeV
+quantification:
+  enabled: true
+  bootstrap:
+    bootstrap_samples: 2000
+    seed: 42

@@ -1,0 +1,281 @@
+{
+  "date": "2026-10-19",
+  "status": "complete",
+  "scope": "read-only unit and aggregation audit; no training or checkpoint edits",
+  "upstream_scaler": {
+    "class": "MinMaxScaler",
+    "feature_range": [
+      0,
+      0.9
+    ],
+    "data_min": [
+      0.0
+    ],
+    "data_max": [
+      5.8287
+    ],
+    "scale": 0.15440835863914765,
+    "offset": 0.0,
+    "inverse_multiplier": 6.476333333333334,
+    "scaled_total_for_200": 30.88167172782953
+  },
+  "files": {
+    "data\\235UALL.csv": "3691e3f8c64540a1ab07988bbb345e71065ba98adeec451430380ec7d3376490",
+    "data\\GEF_isomer_merged.csv": "fda14124b51957aab2419d6ad38af7a8b408c576cd4a60b8604e8dc212b3e277",
+    "data\\yield_scaler.pkl": "1d2ec9e215824f8e1124bf21ff2f5d17c6e6dcea90d0edc1807b5df2dd3351b7",
+    "data\\standard_scalerZ.pkl": "23a8ad73bd6d2176e96f18450cbe71f13805427ba4b0c918fcbffd8715ed8b09",
+    "data\\standard_scalerA.pkl": "40874db1ccca7cbe0bedf5a949eec38f6a264cad5b5fbe42fdfbd8cf52c47e3b",
+    "data\\standard_scalerE.pkl": "23f681dbe49181928ee191a228ac34e6d9b7fad0d23152aa82da7492f88c0a29",
+    "pipeline\\output\\interpretability\\w_charge_depth_20261019_01\\target_charge_data.csv": "d9782e1cae3523027993da842ea17b3dbe5a575471d0681e2ffd80f14378f13f",
+    "pipeline\\output\\interpretability\\w_charge_depth_20261019_01\\gef_charge_data.csv": "d0b608271ad0dc01e7c7132f9e779b9fe7c1710f9e05f8ed6fc423e6d8928a68"
+  },
+  "datasets": {
+    "target_JENDL": {
+      "rows": 3096,
+      "energies": 3,
+      "Z_range": [
+        23,
+        71
+      ],
+      "A_range": [
+        66,
+        172
+      ],
+      "repeated_coordinate_rows": 0,
+      "same_nuclides_each_energy": true,
+      "by_energy": [
+        {
+          "E": 2.5300000659831888e-08,
+          "rows": 1032,
+          "charges": 49,
+          "stored_total": 30.881671813736514,
+          "restored_total": 200.00000055636227
+        },
+        {
+          "E": 0.5000000143964294,
+          "rows": 1032,
+          "charges": 49,
+          "stored_total": 30.881672622168008,
+          "restored_total": 200.0000057920341
+        },
+        {
+          "E": 14.0,
+          "rows": 1032,
+          "charges": 49,
+          "stored_total": 30.88167086215417,
+          "restored_total": 199.9999943935978
+        }
+      ]
+    },
+    "target_supplementary": {
+      "rows": 1031,
+      "energies": 13,
+      "Z_range": [
+        28,
+        61
+      ],
+      "A_range": [
+        70,
+        150
+      ],
+      "repeated_coordinate_rows": 875,
+      "same_nuclides_each_energy": false,
+      "by_energy": [
+        {
+          "E": 2.5300000659831888e-08,
+          "rows": 585,
+          "charges": 32,
+          "stored_total": 85.56264308500982,
+          "restored_total": 554.132197499552
+        },
+        {
+          "E": 0.16999999499278576,
+          "rows": 2,
+          "charges": 2,
+          "stored_total": 0.200730866,
+          "restored_total": 1.2999999985046669
+        },
+        {
+          "E": 0.5000000143964294,
+          "rows": 189,
+          "charges": 24,
+          "stored_total": 18.531646431237334,
+          "restored_total": 120.01711950417008
+        },
+        {
+          "E": 0.5500000343060708,
+          "rows": 2,
+          "charges": 2,
+          "stored_total": 0.335066138,
+          "restored_total": 2.1699999984006673
+        },
+        {
+          "E": 1.9999999816857137,
+          "rows": 2,
+          "charges": 2,
+          "stored_total": 0.38756498,
+          "restored_total": 2.509999998806667
+        },
+        {
+          "E": 3.0000000298785707,
+          "rows": 57,
+          "charges": 12,
+          "stored_total": 15.449328326,
+          "restored_total": 100.05500001528468
+        },
+        {
+          "E": 4.000000008071428,
+          "rows": 2,
+          "charges": 2,
+          "stored_total": 0.37212414400000005,
+          "restored_total": 2.409999997925334
+        },
+        {
+          "E": 5.499999975360715,
+          "rows": 2,
+          "charges": 2,
+          "stored_total": 0.546605589,
+          "restored_total": 3.539999996227001
+        },
+        {
+          "E": 6.300000013914998,
+          "rows": 2,
+          "charges": 2,
+          "stored_total": 0.583663595,
+          "restored_total": 3.779999995751667
+        },
+        {
+          "E": 7.099999982469283,
+          "rows": 2,
+          "charges": 2,
+          "stored_total": 0.565134593,
+          "restored_total": 3.6600000024656674
+        },
+        {
+          "E": 8.100000030662143,
+          "rows": 1,
+          "charges": 1,
+          "stored_total": 0.415358485,
+          "restored_total": 2.690000001688334
+        },
+        {
+          "E": 14.0,
+          "rows": 183,
+          "charges": 24,
+          "stored_total": 15.404288062843731,
+          "restored_total": 99.76330425766363
+        },
+        {
+          "E": 14.299999979457857,
+          "rows": 2,
+          "charges": 2,
+          "stored_total": 0.147305574,
+          "restored_total": 0.9539999990820002
+        }
+      ]
+    },
+    "GEF": {
+      "rows": 9333,
+      "energies": 9,
+      "Z_range": [
+        23,
+        71
+      ],
+      "A_range": [
+        64,
+        172
+      ],
+      "repeated_coordinate_rows": 0,
+      "same_nuclides_each_energy": true,
+      "by_energy": [
+        {
+          "E": 2.5300000659831888e-08,
+          "rows": 1037,
+          "charges": 49,
+          "stored_total": 30.881668115,
+          "restored_total": 199.9999766021117
+        },
+        {
+          "E": 0.5999999842157144,
+          "rows": 1037,
+          "charges": 49,
+          "stored_total": 30.881592906,
+          "restored_total": 199.99948952355803
+        },
+        {
+          "E": 1.9999999816857137,
+          "rows": 1037,
+          "charges": 49,
+          "stored_total": 30.881650149,
+          "restored_total": 199.99986024830702
+        },
+        {
+          "E": 4.000000008071428,
+          "rows": 1037,
+          "charges": 49,
+          "stored_total": 30.881503409,
+          "restored_total": 199.9989099111537
+        },
+        {
+          "E": 6.000000034457141,
+          "rows": 1037,
+          "charges": 49,
+          "stored_total": 30.881401563,
+          "restored_total": 199.99825032250902
+        },
+        {
+          "E": 7.999999990842856,
+          "rows": 1037,
+          "charges": 49,
+          "stored_total": 30.881565929,
+          "restored_total": 199.9993148115137
+        },
+        {
+          "E": 10.000000017228569,
+          "rows": 1037,
+          "charges": 49,
+          "stored_total": 30.88136807,
+          "restored_total": 199.9980334106767
+        },
+        {
+          "E": 11.999999973614283,
+          "rows": 1037,
+          "charges": 49,
+          "stored_total": 30.881450114,
+          "restored_total": 199.9985647549687
+        },
+        {
+          "E": 14.0,
+          "rows": 1037,
+          "charges": 49,
+          "stored_total": 30.881466402,
+          "restored_total": 199.99867024148602
+        }
+      ]
+    }
+  },
+  "checks": {
+    "target_JENDL_aggregates_match_CSV": true,
+    "GEF_aggregates_match_CSV": true,
+    "JENDL_totals_200_atol_1e_5": true,
+    "GEF_totals_200_atol_0_0021": true
+  },
+  "limitations": [
+    "Upstream CSV creation script and exact JENDL release are not in the audited files.",
+    "200-percent interpretation is consistent with binary independent-yield normalization; subtype provenance still requires original source metadata.",
+    "Supplementary rows are sparse/repeated measurements, not one complete distribution per energy."
+  ],
+  "support_comparison": {
+    "intersection": 1032,
+    "GEF_only": 5,
+    "JENDL_only": 0
+  },
+  "metric_conversion": {
+    "absolute_yield_RMSE_MAE_D3_multiplier": 6.476333333333334,
+    "MSE_multiplier": 41.94289344444445,
+    "dimensionless_relative_metrics": "unchanged for the same fixed outputs and reference",
+    "charge_output_scale_CSV": 3.26763425726325,
+    "charge_output_scale_restored": 21.162288661455896,
+    "deep_GEF_validation_RMSE_example_rounded": 0.6844189066666667
+  }
+}

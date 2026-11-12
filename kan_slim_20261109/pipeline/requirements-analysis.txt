@@ -1,0 +1,11 @@
+# Tested on Python 3.12; install CPU torch separately (see analysis README).
+numpy==2.2.6
+pandas==2.2.3
+scikit-learn==1.8.0
+matplotlib==3.10.3
+PyYAML==6.0.2
+joblib==1.5.1
+pykan==0.2.8
+tqdm==4.70.1
+sympy==1.13.1
+torch==2.6.0

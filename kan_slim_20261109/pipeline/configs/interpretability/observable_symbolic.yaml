@@ -1,0 +1,22 @@
+source_run: pipeline/output/interpretability/quant_20261018_01
+models:
+  families: [v, w]
+  seeds: [1]
+  stages: [pretrained, finetuned]
+interventions: true
+observable_symbolic:
+  split_seed: 42
+  regression:
+    max_degree: 5
+    background_degree: 3
+    gaussian_terms: 2
+    harmonic_with_gaussian: true
+    complexity_weight: 0.001
+    max_condition_number: 100000
+    max_component_ratio: 10
+  maximum_assessment_nrmse: 0.15
+  minimum_background_improvement: 0.1
+  period_tolerance: 0.2
+  shell_centers: {Z: 50, N: 82}
+  shell_distance: 3
+  maximum_shell_width: 6

@@ -1,0 +1,16 @@
+models:
+  families: [w]
+  seeds: [1, 2, 3, 4, 5, 6]
+  stages: [finetuned]
+num_threads: 4
+symbolic:
+  grid_points: 301
+  regression:
+    max_degree: 5
+    max_frequency: 80.0
+    background_degree: 3
+    gaussian_terms: 2
+    harmonic_with_gaussian: true
+    complexity_weight: 0.0001
+    max_condition_number: 100000
+    max_component_ratio: 10

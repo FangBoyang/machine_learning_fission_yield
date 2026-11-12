@@ -1,0 +1,19 @@
+models:
+  families: [v, w]
+  seeds: [1]
+  stages: [pretrained, finetuned]
+reference_variant: v1_ft_235UALL_power_delta_np
+num_threads: 4
+calibration:
+  seed: 42
+  selection_fraction: 0.25
+  per_stratum: 16
+symbolic:
+  regression:
+    max_degree: 5
+    max_frequency: 80.0
+    complexity_weight: 0.0001
+  yield_fidelity_tolerance: 0.05
+  rmse_increase_tolerance: 0.05
+  physical_metric_relative_tolerance: 0.1
+  minimum_common_fraction: 0.8

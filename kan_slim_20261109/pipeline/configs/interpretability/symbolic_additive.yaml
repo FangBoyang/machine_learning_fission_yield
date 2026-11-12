@@ -1,0 +1,6 @@
+inherit: symbolic.yaml
+symbolic:
+  regression:
+    background_degree: 3
+    gaussian_terms: 3
+    harmonic_with_gaussian: true

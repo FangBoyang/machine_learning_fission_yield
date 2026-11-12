@@ -1,0 +1,11 @@
+test_exact_interior_and_boundary_extrema (test_jendl_basis_release.BasisReleaseTests.test_exact_interior_and_boundary_extrema) ... ok
+test_floor_constraint_preserves_existing_formula_and_observed_totals (test_jendl_basis_release.BasisReleaseTests.test_floor_constraint_preserves_existing_formula_and_observed_totals) ... ok
+test_full_connections_match_existing_solver (test_jendl_basis_release.BasisReleaseTests.test_full_connections_match_existing_solver) ... ok
+test_missing_connections_recover_representable_data_between_anchors (test_jendl_basis_release.BasisReleaseTests.test_missing_connections_recover_representable_data_between_anchors) ... ok
+test_released_complement_preserves_both_spans (test_jendl_basis_release.BasisReleaseTests.test_released_complement_preserves_both_spans) ... ok
+test_soft_penalty_is_invariant_to_released_basis_rotation (test_jendl_basis_release.BasisReleaseTests.test_soft_penalty_is_invariant_to_released_basis_rotation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.081s
+
+OK

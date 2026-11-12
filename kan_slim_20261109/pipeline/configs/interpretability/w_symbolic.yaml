@@ -1,0 +1,4 @@
+inherit: symbolic.yaml
+models:
+  families: [w]
+reference_variant: w1_ft_235UALL_power

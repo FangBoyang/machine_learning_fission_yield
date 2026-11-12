@@ -1,0 +1,3 @@
+inherit: observable_symbolic.yaml
+models:
+  families: [w]

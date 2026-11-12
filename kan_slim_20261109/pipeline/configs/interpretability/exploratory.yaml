@@ -1,0 +1,31 @@
+# Paths resolve from the project root. All saved artifacts are read-only inputs.
+run:
+  output_root: pipeline/output/interpretability
+  device: cpu
+  num_threads: 4
+  batch_size: 512
+models:
+  families: [v, w]
+  seeds: [1]
+  stages: [pretrained, finetuned]
+  checkpoint: best
+data:
+  reference_variant: v1_ft_235UALL_power_delta_np
+  jendl_rows: 3096
+probe:
+  per_stratum: 8
+  seed: 42
+audit:
+  legacy_csv_rows: 512
+observables:
+  prediction_column: Yield_post
+structure:
+  enabled: true
+interventions:
+  enabled: true
+  top_k: 2
+  repeats: 3
+  doses: [0.5, 1.0]
+  seed: 42
+transfer_controls:
+  prepare: false

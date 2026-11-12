@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-28",
+  "pdf_pages": 6,
+  "all_pages_rendered_and_visually_reviewed": true,
+  "render_tool": "Poppler pdftoppm",
+  "layout": "No clipping, overlap or missing Chinese glyphs observed",
+  "representative_models_recomputed": 6,
+  "dense_queries_per_model": 55125,
+  "related_unit_tests_passed": 11,
+  "new_training": false,
+  "revision": "Parity-baseline decomposition figure promoted to page 1",
+  "models_unchanged_in_revision": true
+}

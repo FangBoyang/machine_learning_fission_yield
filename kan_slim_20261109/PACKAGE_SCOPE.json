@@ -1,0 +1,17 @@
+{
+  "packaged_on": "2026-11-09",
+  "scientific_results_through": "2026-10-25",
+  "target_models": 6,
+  "source_models": 8,
+  "exclusions": [
+    "Other historical model scans",
+    "Intermediate checkpoints",
+    "Dense prediction CSVs",
+    "Repeated code snapshots",
+    ".venv",
+    "caches"
+  ],
+  "supported_entrypoint": "tools/current_pipeline.py",
+  "historical_scripts_may_require_omitted_outputs": true,
+  "original_workspace_history_deleted": false
+}

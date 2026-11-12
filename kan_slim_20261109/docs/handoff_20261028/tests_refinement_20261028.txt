@@ -1,0 +1,10 @@
+test_constrained_fit_preserves_signed_sum_and_frozen_source (test_direct_grouped_refinement.RefinementTests.test_constrained_fit_preserves_signed_sum_and_frozen_source) ... ok
+test_distinct_source_rates_recover_unseen_energies (test_direct_grouped_refinement.RefinementTests.test_distinct_source_rates_recover_unseen_energies) ... ok
+test_pod_uses_only_its_group_and_reconstructs_rank_two (test_direct_grouped_refinement.RefinementTests.test_pod_uses_only_its_group_and_reconstructs_rank_two) ... ok
+test_shared_linear_exp_minima_match_independent_bounded_search (test_direct_grouped_refinement.RefinementTests.test_shared_linear_exp_minima_match_independent_bounded_search) ... ok
+test_shared_model_is_unchanged_by_adapter (test_direct_grouped_refinement.RefinementTests.test_shared_model_is_unchanged_by_adapter) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.665s
+
+OK

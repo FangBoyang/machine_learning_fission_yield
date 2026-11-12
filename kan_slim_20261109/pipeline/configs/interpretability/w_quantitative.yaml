@@ -1,0 +1,5 @@
+inherit: quantitative.yaml
+models:
+  families: [w]
+data:
+  reference_variant: w1_ft_235UALL_power

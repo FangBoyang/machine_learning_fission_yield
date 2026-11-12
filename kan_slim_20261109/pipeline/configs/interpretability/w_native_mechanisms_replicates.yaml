@@ -1,0 +1,3 @@
+inherit: w_native_mechanisms.yaml
+models:
+  seeds: [2, 3, 4, 5, 6]

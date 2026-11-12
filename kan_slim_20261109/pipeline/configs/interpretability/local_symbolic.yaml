@@ -1,0 +1,9 @@
+inherit: observable_symbolic.yaml
+windows:
+  width: 25
+  stride: 12
+observable_symbolic:
+  regression:
+    gaussian_terms: 1
+# Sensitivity on real reference backgrounds, not physical discoveries.
+injection_log_amplitudes: [0.2, 0.5]

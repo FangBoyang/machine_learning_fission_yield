@@ -1,0 +1,6 @@
+inherit: exploratory.yaml
+# Current research scope: W only, as requested on 2026-10-18.
+models:
+  families: [w]
+data:
+  reference_variant: w1_ft_235UALL_power

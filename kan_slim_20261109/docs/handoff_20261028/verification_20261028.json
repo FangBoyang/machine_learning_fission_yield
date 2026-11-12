@@ -1,0 +1,137 @@
+{
+  "scope": "Read-only recomputation; no fitting or new scientific validation",
+  "data_rows": 147,
+  "charge_domain": [
+    23,
+    71
+  ],
+  "energies": [
+    2.5300000659831888e-08,
+    0.5000000143964294,
+    14.0
+  ],
+  "numpy_version": "2.2.6",
+  "models": {
+    "old36": {
+      "path": "pipeline/output/interpretability/jendl_z_capacity_20261025_01/models/rest000_osc00/model.json",
+      "rmse": 0.37973238887981486,
+      "per_energy_rmse": [
+        0.4898888032317145,
+        0.3908704540569049,
+        0.19954776397309082
+      ],
+      "target_weights": 36,
+      "rank": 36,
+      "dense_query_points": 55125,
+      "component_sum_max_error": 7.105427357601002e-15,
+      "collapsed_formula_max_error": 1.0658141036401503e-14,
+      "continuous_E_minimum": -0.17569981535212897,
+      "minimum_Z_E": [
+        66,
+        0.0
+      ],
+      "passed": true
+    },
+    "compact42": {
+      "path": "pipeline/output/interpretability/jendl_z_capacity_20261025_01/bounded/models/rest000_osc02/model.json",
+      "rmse": 0.3122017470309794,
+      "per_energy_rmse": [
+        0.3541763114607537,
+        0.3678881174297674,
+        0.17784056343147317
+      ],
+      "target_weights": 42,
+      "rank": 42,
+      "dense_query_points": 55125,
+      "component_sum_max_error": 7.105427357601002e-15,
+      "collapsed_formula_max_error": 1.0658141036401503e-14,
+      "continuous_E_minimum": -0.17569981689361908,
+      "minimum_Z_E": [
+        45,
+        0.09401979250841974
+      ],
+      "passed": true
+    },
+    "working48": {
+      "path": "pipeline/output/interpretability/jendl_z_capacity_20261025_01/bounded/models/rest001_osc04/model.json",
+      "rmse": 0.2902581151209061,
+      "per_energy_rmse": [
+        0.3183442348909814,
+        0.3489719008057828,
+        0.1721187983350399
+      ],
+      "target_weights": 48,
+      "rank": 48,
+      "dense_query_points": 55125,
+      "component_sum_max_error": 7.105427357601002e-15,
+      "collapsed_formula_max_error": 8.881784197001252e-15,
+      "continuous_E_minimum": -0.17569981695606243,
+      "minimum_Z_E": [
+        45,
+        0.16588924932890328
+      ],
+      "passed": true
+    },
+    "positive42": {
+      "path": "pipeline/output/interpretability/jendl_z_capacity_20261025_01/positive/models/rest000_osc02/model.json",
+      "rmse": 0.3697676895659595,
+      "per_energy_rmse": [
+        0.45316496744087703,
+        0.40489553523351623,
+        0.2022017570970063
+      ],
+      "target_weights": 42,
+      "rank": 42,
+      "dense_query_points": 55125,
+      "component_sum_max_error": 7.105427357601002e-15,
+      "collapsed_formula_max_error": 1.3322676295501878e-14,
+      "continuous_E_minimum": -1.595638300525351e-09,
+      "minimum_Z_E": [
+        65,
+        6.396729510646113
+      ],
+      "passed": true
+    },
+    "full66": {
+      "path": "pipeline/output/interpretability/jendl_z_capacity_20261025_01/models/rest068_osc04/model.json",
+      "rmse": 0.23437842891006155,
+      "per_energy_rmse": [
+        0.28193146912215267,
+        0.2751303743241805,
+        0.09806970815653156
+      ],
+      "target_weights": 66,
+      "rank": 66,
+      "dense_query_points": 55125,
+      "component_sum_max_error": 7.105427357601002e-15,
+      "collapsed_formula_max_error": 1.4210854715202004e-14,
+      "continuous_E_minimum": -0.5805007847743637,
+      "minimum_Z_E": [
+        44,
+        1.614520708604122
+      ],
+      "passed": true
+    },
+    "bounded66": {
+      "path": "pipeline/output/interpretability/jendl_z_capacity_20261025_01/bounded/models/rest068_osc04/model.json",
+      "rmse": 0.2507087083461811,
+      "per_energy_rmse": [
+        0.30666983978081186,
+        0.2913052940498286,
+        0.09828226874256395
+      ],
+      "target_weights": 66,
+      "rank": 66,
+      "dense_query_points": 55125,
+      "component_sum_max_error": 8.881784197001252e-15,
+      "collapsed_formula_max_error": 1.4210854715202004e-14,
+      "continuous_E_minimum": -0.17569981692008127,
+      "minimum_Z_E": [
+        45,
+        0.18711866285975345
+      ],
+      "passed": true
+    }
+  },
+  "all_passed": true
+}
