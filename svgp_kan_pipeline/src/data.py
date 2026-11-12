@@ -167,22 +167,21 @@ def make_features_and_target(df, cfg, scalers):
 
 
 # ===================== 4. sigma（BKAN 新增）=====================
-def compute_sigma_raw(df, floor=1.0):
+def compute_sigma_raw(df):
     """
-    目标空间（raw）下的逐点 1σ：**直接取第 5 列**。
+    目标空间（raw）下的逐点 1σ：**原样取第 5 列，不做任何替换（0 就是 0）**。
 
-    为什么不用换算：`df['Error']` 与 `df['Yield']` 由**同一比例因子**缩放
-        Yield 列 = 物理产额(%) x 0.1544084
-        Error 列 = 绝对误差(%) x 0.1544084        （不平移）
-    所以 Error 列与目标（Yield 列）**同单位**，直接可用 ——
-    再乘/除 scale_ 都是多归一化一次（旧 raw 分支就错在这里）。
+    Error 列与 Yield 列由同一比例因子缩放，故与目标同单位，直接可用
+    （再乘/除 scale_ 都是多归一化一次）。
 
-    无信息的行（Yield==0 且其 Error 也是 0 -> σ=0）赋 floor：
-    目标量程是 (0, 0.9)，floor=1.0 意为"整个取值范围"，等价于"该点无信息"。
-    返回 (sigma, mask_ok)；mask_ok 恒为 True（不剔除行，保持样本数不变）。
+    ⚠ 2026-10-12 教训：这里曾写 `sigma[sigma<=0] = 1.0`，把 878 行（Yield==0，
+      占 9.4%）的 σ 静默改成 1.0 —— **未经授权的改数据**，且理由不成立
+      （库已在 vendor/svgp_kan/model.py:94 做 clamp(min=1e-6)，分母也永远带
+      f_var+δ²，不存在除零）。后果：那 878 行的损失权重从 83333 掉到 1.0，
+      占总权重从 12.45% 变成 0.00% —— 等于静默删掉 9.4% 的训练数据。
+      **遇到处理不了的取值：报告 + 给选项 + 由用户决定，不许自己替换。**
     """
     sigma = np.asarray(df['Error'].values, dtype=float).astype(np.float32)
-    sigma[sigma <= 0] = float(floor)
     return sigma, np.ones(len(sigma), dtype=bool)
 
 

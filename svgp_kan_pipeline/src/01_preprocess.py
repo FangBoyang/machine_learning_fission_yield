@@ -112,9 +112,10 @@ def main():
     print(f"    归一化目标范围: [{y.min():.6f}, {y.max():.6f}]")
 
     # ---- 5. σ（BKAN 新增）：目标空间下的逐点 1σ，供加权似然用 ----
-    print("\n[5] 计算 σ（直接取第 5 列）")
-    sigma, mask_ok = compute_sigma_raw(df, floor=1.0)
-    print(f"    σ = 第 5 列，与目标同单位；σ<=0 的行 {int((np.asarray(df['Error']) <= 0).sum())} 行置 1.0")
+    # 原样取第 5 列，不做任何替换（0 就是 0）。见 data.compute_sigma_raw 的教训。
+    print("\n[5] 计算 σ（原样取第 5 列 Error）")
+    sigma, mask_ok = compute_sigma_raw(df)
+    print(f"    其中 σ==0 的行 {int((np.asarray(df['Error']) == 0).sum())} 行（未改动）")
     print(f"    σ 中位={np.median(sigma):.3e}  90分位={np.percentile(sigma, 90):.3e}")
 
     # ---- 6. 划分 ----
