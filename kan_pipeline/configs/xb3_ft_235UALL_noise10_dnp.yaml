@@ -1,0 +1,21 @@
+# xb_noise10_dnp finetune：235UALL，初始化自 xb3_gef_isomer_noise10_dnp
+#
+# 继承 v1_ft_235UALL_power_delta_np（4 维含 delta_np，链上无 augment），
+# 235UALL 不加噪/不复制。与 v1_ft 的差异仅 patience 100 -> 20。
+inherit: v1_ft_235UALL_power_delta_np.yaml
+
+experiment:
+  name: xb3_ft_235UALL_noise10_dnp
+  description: "v1_ft(delta_np) 配方，warmup 换成 xb3_gef_isomer_noise10_dnp（GEF 加噪+分档重复采样），ft patience=20，seed=3"
+
+model:
+  seed: 3
+
+finetune:
+  init_from: xb3_gef_isomer_noise10_dnp
+  reuse_scalers_from: xb3_gef_isomer_noise10_dnp
+
+train:
+  early_stopping:
+    patience: 20
+    monitor: val_loss

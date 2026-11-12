@@ -1,0 +1,24 @@
+# va6_ft_235UALL_ep200_delta_np — va 族 235UALL finetune（第 6/10 个 seed）
+#
+# 继承链：v1_ft_235UALL_power_delta_np -> j_power_delta_np -> base
+# 改动三处：
+#   1. init_from / reuse_scalers_from -> va6 的 warmup（ep200 版）
+#   2. train.epochs 1000（v1_ft 继承 base 的 2000，此处显式下调）
+#   3. train.early_stopping.patience 200（v1_ft 是 100）
+# 未改动：data=235UALL/held_out(val_from_first_n=3096, ratio=0.2, seed=42),
+#         target.power=0.35, [16,16]/grid15/k3, lr=0.001, monitor=val_loss
+# 说明：warmup 欠拟合给 finetune 留出下降空间，patience=200 是配套放宽；
+#       训练是否真的跑满 200 轮以上由 val_loss 曲线形状决定（V 型才说明前提成立）。
+inherit: v1_ft_235UALL_power_delta_np.yaml
+experiment:
+  name: va6_ft_235UALL_ep200_delta_np
+  description: "va6_ft: 235UALL finetune，init_from=va6(ep200 warmup)；epochs<=1000, patience=200, val_loss早停, lr=0.001, seed=6。"
+model:
+  seed: 6
+finetune:
+  init_from: va6_gef_isomer_ep200_delta_np
+  reuse_scalers_from: va6_gef_isomer_ep200_delta_np
+train:
+  epochs: 1000
+  early_stopping:
+    patience: 200

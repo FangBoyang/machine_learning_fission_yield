@@ -1,0 +1,17 @@
+# wa10_gef_isomer_ep10_nodnp — wa 族 warmup（第 10/10 个 seed）
+#
+# 继承链：w1_gef_isomer -> n_power_delta_np -> p3 -> j_power
+#         (power p=0.35, [16,16]/grid15/k3, 3 特征无 delta_np)
+# 唯一改动：train.epochs 2000 -> 10（只缩短 GEF 预训练预算）
+# 其余逐字继承 w1：data=GEF_isomer_merged/full_train, features=[Z,A,E],
+#                   use_delta_np=false, lr=0.05,
+#                   CosineHoldAtMin(T_max=400, eta_min=1e-5), monitor=train_loss
+# patience 400 > epochs 10 是刻意的：早停永不触发，必然跑满 10 轮预算。
+inherit: w1_gef_isomer.yaml
+experiment:
+  name: wa10_gef_isomer_ep10_nodnp
+  description: "wa10: w1(p=0.35,无delta_np)仅把GEF warmup epochs 2000->10；patience 400>10 故永不早停，跑满预算；seed=10。"
+model:
+  seed: 10
+train:
+  epochs: 10

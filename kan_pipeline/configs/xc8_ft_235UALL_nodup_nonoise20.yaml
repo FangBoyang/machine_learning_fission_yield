@@ -1,0 +1,21 @@
+# xc 族 finetune（nodup_nonoise20）：235UALL，初始化自 xc8_gef_isomer_nodup_nonoise20
+#
+# 继承 w1_ft_235UALL_power（链上无 augment），235UALL 不加噪/不复制。
+# 与 xb 的 ft 差异仅 patience 200 -> 30（省时；kan_best 改善即落盘，取权重不受影响）。
+inherit: w1_ft_235UALL_power.yaml
+
+experiment:
+  name: xc8_ft_235UALL_nodup_nonoise20
+  description: "w1_ft 配方，warmup 换成 xc8_gef_isomer_nodup_nonoise20（无复制+无噪声(原始9333行)，20轮），ft patience=30，seed=8"
+
+model:
+  seed: 8
+
+finetune:
+  init_from: xc8_gef_isomer_nodup_nonoise20
+  reuse_scalers_from: xc8_gef_isomer_nodup_nonoise20
+
+train:
+  early_stopping:
+    patience: 30
+    monitor: val_loss

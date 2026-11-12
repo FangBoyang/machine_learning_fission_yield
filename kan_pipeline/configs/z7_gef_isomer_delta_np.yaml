@@ -1,0 +1,24 @@
+# z7_gef_isomer_delta_np — raw MSE（y_1e-1 的 MSE 化），seed=7
+#
+# 相对 y_nll_raw_d2_1e-1 仅两处改动，其余逐字继承：
+#   1) 损失: gaussian_nll(δ²=1e-1) -> MSE（raw 空间均匀权重。y 族 δ² 扫描结论：
+#      σ 加权在 GEF 上有害且单调恶化——1e-7/1e-6 时 R²<0，1e-4 边缘，≥1e-3 安全；
+#      1e-1 权重已≈均匀（w/w̄∈[0.97,1.00]），故直接上纯 MSE，最干净且走原生代码路径）
+#   2) model.seed: 1 -> 7（10 个 seed 供多种子集成；配合 z_ens_seed_delta_np）
+#
+# 继承自 y 的其余设置：GEF_isomer_merged.csv(full_train)、[16,16]/grid15/k3、
+#   raw 目标、lr=0.05/batch=512、CosineHoldAtMin(T_max=400, eta_min=1e-5)、
+#   epochs=2000/patience=400/min_delta=5e-6/monitor=train_loss。
+# 注: 继承来的 criterion.delta2=1e-1 对 MSE 是惰性键，不参与计算。
+inherit: y_nll_raw_d2_1e-1.yaml
+
+experiment:
+  name: z7_gef_isomer_delta_np
+  description: "z族warmup seed=7: raw MSE(=δ²→∞), isomer full_train, [16,16]/grid15/k3, 10种子集成用"
+
+model:
+  seed: 7
+
+train:
+  criterion:
+    type: MSE

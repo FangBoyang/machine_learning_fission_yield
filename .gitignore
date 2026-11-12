@@ -32,3 +32,6 @@ __pycache__/
 # OS / 编辑器
 .DS_Store
 Thumbs.db
+
+# 训练残留目录（KAN 临时 history/cache），已移入 .trash
+/model/

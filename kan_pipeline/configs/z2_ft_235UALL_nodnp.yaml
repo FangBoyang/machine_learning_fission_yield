@@ -1,0 +1,20 @@
+# z2_ft_235UALL_nodnp — z2_ft_235UALL_delta_np 的无 delta_np 版
+#
+# 两处改动：
+#   1) 特征：去掉 delta_np（features 3 维、use_delta_np=false）
+#   2) finetune.init_from / reuse_scalers_from -> z2_gef_isomer_nodnp
+#      （必须指向 nodnp warmup——输入宽度 3 vs 4，加载 4 输入 checkpoint 会形状不符）
+# 其余（raw MSE/seed/235UALL 划分/评估/lr/早停）与 delta_np 版逐字一致。
+inherit: z2_ft_235UALL_delta_np.yaml
+
+experiment:
+  name: z2_ft_235UALL_nodnp
+  description: "z2_ft 的无delta_np版: 3特征[Z,A,E], init_from=z2_gef_isomer_nodnp, seed=2"
+
+data:
+  features: [Z_norm, A_norm, E_norm]
+  use_delta_np: false
+
+finetune:
+  init_from: z2_gef_isomer_nodnp
+  reuse_scalers_from: z2_gef_isomer_nodnp

@@ -1,0 +1,32 @@
+# xa 族预训练：GEF_isomer_merged + 产额分档重复采样与高斯噪声（advisor 第二条路）
+#
+# 与 w4_gef_isomer 的差异仅两处：
+#   1) data.augment 开启（分档重复采样 + 加噪）
+#   2) 预训练 patience 400 -> 200
+# 分档（按产额分位）：低 50% 0 副本 0% | 50~90% 5 副本 5% | 高 10% 10 副本 10%
+# 9333 -> 37693 行（4.04x）；三档损失份额 49/41/10 -> 12/61/27。
+# 噪声在原始产额空间一次性生成（固定 replica），目标 t=Y^0.35 由此生成。
+inherit: w1_gef_isomer.yaml
+
+experiment:
+  name: xa4_gef_isomer_noise10
+  description: "w1_gef + 产额分档重复采样与高斯噪声（低50% 0副本0% | 50-90% 5副本5% | 高10% 10副本10%，raw空间固定replica），patience 200，seed=4"
+
+model:
+  seed: 4
+
+data:
+  augment:
+    enabled: true
+    seed: 42            # 10 个成员共用同一份增广数据
+    quantile_edges: [0.5, 0.9]
+    n_copies: [0, 5, 10]        # 追加副本数（不含原件）
+    rel_sigma: [0.0, 0.05, 0.10]
+    noise_mode: multiplicative  # ỹ = y·(1+σz)，裁到 >=0
+
+train:
+  epochs: 2000
+  early_stopping:
+    patience: 200
+    min_delta: 5e-6
+    monitor: train_loss

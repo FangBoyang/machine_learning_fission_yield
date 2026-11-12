@@ -1,0 +1,25 @@
+# xc 族集成（dup_noise5）：10 个 finetune 成员的等权平均（原始产额空间）
+#
+# 与另两臂对照，用于「重加权 / 噪声」的分解；注意三臂的预训练预算相同（~370 step）。
+inherit: w_ens_seed_p3.yaml
+
+experiment:
+  name: xc_ens_seed_dup_noise5
+  description: "10 个 dup_noise5 成员的集成（有复制(n_copies=0/5/10)+有噪声(5%/10%)，5轮）：用于重加权/噪声分解，非候选模型。"
+
+data:
+  features: [Z_norm, A_norm, E_norm]
+  use_delta_np: false
+
+ensemble:
+  members:
+    - xc1_ft_235UALL_dup_noise5
+    - xc2_ft_235UALL_dup_noise5
+    - xc3_ft_235UALL_dup_noise5
+    - xc4_ft_235UALL_dup_noise5
+    - xc5_ft_235UALL_dup_noise5
+    - xc6_ft_235UALL_dup_noise5
+    - xc7_ft_235UALL_dup_noise5
+    - xc8_ft_235UALL_dup_noise5
+    - xc9_ft_235UALL_dup_noise5
+    - xc10_ft_235UALL_dup_noise5

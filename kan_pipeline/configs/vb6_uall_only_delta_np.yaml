@@ -1,0 +1,59 @@
+# vb6_uall_only_delta_np — VB 族第 6/10 个 seed：**只用 235UALL，从零训练（不用 GEF）**
+#
+# 继承链：v1_ft_235UALL_power_delta_np.yaml
+# 目的：判决"GEF 迁移学习是否必要"。va/wa 两轮已证明缩短 warmup 预算无效果，
+#       这里把 GEF 段整个删除，做极端对照。
+#
+# 与 va/wa 的差异（刻意，非单变量）：
+#   - 无 finetune 段（没有 init_from，模型随机初始化）
+#   - lr 0.05（va/wa 继承 finetune 的 0.001，那是给"已有预训练起点"设计的；
+#     从零训练必须用 warmup 线的 0.05，否则严重欠拟合）
+#   - scheduler CosineHoldAtMin(T_max=400) —— 单调衰减，不过 WarmRestarts 的周期回升
+#   - epochs 1000 / patience 200 / monitor val_loss
+#
+# 划分沿用 held_out(val_from_first_n=3096, ratio=0.2, seed=42)：与 v/w/va/wa 完全一致，
+# val 集相同 => 指标可直接并排比较。
+inherit: v1_ft_235UALL_power_delta_np.yaml
+experiment:
+  name: vb6_uall_only_delta_np
+  description: "VB6: 不做 GEF 预训练，直接在 235UALL 上从零训练（4 特征含 delta_np）；power p=0.35, [16,16]/grid15/k3, lr=0.05, CosineHoldAtMin(T_max=400), epochs=1000, patience=200, seed=6。"
+data:
+  source: csv
+  csv_path: data/235UALL.csv
+  header: true
+  columns: [Z, A, E, Yield, Error]
+  split:
+    mode: held_out
+    val_from_first_n: 3096
+    val_ratio: 0.2
+    seed: 42
+  features: [Z_norm, A_norm, E_norm, delta_np]
+  use_delta_np: true
+model:
+  hidden_layers: [16, 16]
+  grid: 15
+  k: 3
+  seed: 6
+target:
+  power: 0.35
+#关键：显式清空继承来的 finetune 段。父配置（v1_ft / w1_ft）带
+#     init_from=<GEF warmup 变体>，若不覆盖，本族会真的加载 GEF 权重 ——
+#     那样就不是"从零训练"了，整个实验作废。02_train 用 `if init_from:` 判断，
+#     None 为假值 -> 跳过加载，走随机初始化。
+finetune:
+  init_from: null
+  reuse_scalers_from: null
+  freeze: []
+train:
+  epochs: 1000
+  batch_size: 512
+  optimizer:
+    lr: 0.05
+  scheduler:
+    type: CosineHoldAtMin
+    T_max: 400
+    eta_min: 1e-05
+  early_stopping:
+    monitor: val_loss
+    patience: 200
+  checkpoint_every: 50

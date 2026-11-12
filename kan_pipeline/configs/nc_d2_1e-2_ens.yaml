@@ -1,0 +1,23 @@
+# nc_d2_1e-2_ens — nc 族 1e-2 组的 10种子集成（由 05_ensemble.py + 04_energy_dep.py 消费）
+#
+# 性质：不参与训练。成员为同组 10 个 1e-2/s01..s10。
+# 产物落 output/nc_d2_1e-2/ens/：集成指标 + UQ 校准 + yield_vs_A/Z 曲线（肉眼判据）。
+inherit: base.yaml
+experiment:
+  name: nc_d2_1e-2_ens
+  description: "nc 1e-2：10 个从零训练成员(raw空间, 固定delta^2=1e-2高斯NLL)的集成：精度 + 高产额区 + UQ 校准。"
+
+ensemble:
+  members:
+    - nc_d2_1e-2_s01
+    - nc_d2_1e-2_s02
+    - nc_d2_1e-2_s03
+    - nc_d2_1e-2_s04
+    - nc_d2_1e-2_s05
+    - nc_d2_1e-2_s06
+    - nc_d2_1e-2_s07
+    - nc_d2_1e-2_s08
+    - nc_d2_1e-2_s09
+    - nc_d2_1e-2_s10
+  drop_members: []
+  eval_set: val

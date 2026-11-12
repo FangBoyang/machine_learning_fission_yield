@@ -1,0 +1,30 @@
+# xc-dnp 预训练（dup_noise5，4 维含 delta_np）：有复制(n_copies=0/5/10)+有噪声(5%/10%)，5轮
+#
+# 基座 = v1_gef_isomer_delta_np（features 含 delta_np）。差异：
+#   1) data.augment（本臂：启用）
+#   2) train.epochs = 5（patience 200 > epochs，跑满预算、不早停）
+# 步数对齐：增广 74 step/epoch、原始 19 step/epoch；5x74=370 ≈ 20x19=380。
+inherit: v1_gef_isomer_delta_np.yaml
+
+experiment:
+  name: xc9_gef_isomer_dup_noise5_dnp
+  description: "有复制(n_copies=0/5/10)+有噪声(5%/10%)，5轮；基座 v1_gef(delta_np,4维, p=0.35)，epochs=5，seed=9"
+
+model:
+  seed: 9
+
+data:
+  augment:
+    enabled: true
+    seed: 9                # 每个成员一份独立噪声实现
+    quantile_edges: [0.5, 0.9]
+    n_copies: [0, 5, 10]          # 追加副本数（不含原件）
+    rel_sigma: [0.0, 0.05, 0.10]
+    noise_mode: multiplicative  # ỹ = y·(1+σz)，裁到 >=0；σ=0 时该参数不生效
+
+train:
+  epochs: 5
+  early_stopping:
+    patience: 200
+    min_delta: 5e-6
+    monitor: train_loss

@@ -1,0 +1,15 @@
+# z5_gef_isomer_nodnp — z5_gef_isomer_delta_np 的无 delta_np 版
+#
+# 唯一实质改动：去掉第 4 个特征 delta_np（features 3 维、use_delta_np=false）。
+# 必须同时显式覆盖这两项——base.yaml 默认 features 含 delta_np 且 use_delta_np=true
+# （同 w 系的做法）。其余（raw MSE/seed/架构/数据/训练超参）与 delta_np 版逐字一致，
+# 使 z_nodnp vs z_delta_np 成为严格的单变量（特征）对比。
+inherit: z5_gef_isomer_delta_np.yaml
+
+experiment:
+  name: z5_gef_isomer_nodnp
+  description: "z5_gef 的无delta_np版: 3特征[Z,A,E], 其余与delta_np版全同, seed=5"
+
+data:
+  features: [Z_norm, A_norm, E_norm]
+  use_delta_np: false

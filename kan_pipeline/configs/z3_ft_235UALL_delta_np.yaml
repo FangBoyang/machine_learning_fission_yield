@@ -1,0 +1,24 @@
+# z3_ft_235UALL_delta_np — z3 warmup 的 235UALL finetune（raw MSE）
+#
+# 脚手架复制 v1_ft_235UALL_power_delta_np，三处改动：
+#   1) target.power: 0.35 -> 1.0（raw；finetune 的目标空间必须与 raw warmup 一致）
+#   2) finetune.init_from / reuse_scalers_from -> z3_gef_isomer_delta_np
+#   3) model.seed: 1 -> 3
+# 损失为继承来的 MSE（raw 空间；本轮不用 235UALL 的 Error 列——σ 加权已按 y 扫描结论存档）。
+# 数据/划分/评估沿用 v_ft 约定：235UALL held_out（前 3508 行训练、后 619 行验证），
+#   eval_set=val、important_range=[3096,4127]；lr=0.001，val_loss 早停 patience=100。
+inherit: v1_ft_235UALL_power_delta_np.yaml
+
+experiment:
+  name: z3_ft_235UALL_delta_np
+  description: "z3_gef 的 235UALL finetune: raw MSE, held_out(后619行验证), init_from=z3_gef_isomer_delta_np, seed=3"
+
+model:
+  seed: 3
+
+target:
+  power: 1.0
+
+finetune:
+  init_from: z3_gef_isomer_delta_np
+  reuse_scalers_from: z3_gef_isomer_delta_np

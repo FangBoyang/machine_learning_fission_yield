@@ -1,0 +1,21 @@
+# xc-dnp 集成（nodup_nonoise20，4 维含 delta_np）：10 个 finetune 成员的等权平均（原始产额空间）
+#
+# 与 xc 的对应臂（3 维）配对，用于 2x3（dnp x 三臂）表。
+inherit: v_ens_seed_p3.yaml
+
+experiment:
+  name: xc_ens_seed_nodup_nonoise20_dnp
+  description: "10 个 nodup_nonoise20_dnp 成员的集成（无复制+无噪声(原始9333行)，20轮）：与 3 维对应臂配对，补 dnp x 三臂的 2x3 表。"
+
+ensemble:
+  members:
+    - xc1_ft_235UALL_nodup_nonoise20_dnp
+    - xc2_ft_235UALL_nodup_nonoise20_dnp
+    - xc3_ft_235UALL_nodup_nonoise20_dnp
+    - xc4_ft_235UALL_nodup_nonoise20_dnp
+    - xc5_ft_235UALL_nodup_nonoise20_dnp
+    - xc6_ft_235UALL_nodup_nonoise20_dnp
+    - xc7_ft_235UALL_nodup_nonoise20_dnp
+    - xc8_ft_235UALL_nodup_nonoise20_dnp
+    - xc9_ft_235UALL_nodup_nonoise20_dnp
+    - xc10_ft_235UALL_nodup_nonoise20_dnp

@@ -1,0 +1,14 @@
+# va10_gef_isomer_ep200_delta_np — va 族 warmup（第 10/10 个 seed）
+#
+# 继承链：v1_gef_isomer_delta_np -> n -> p3 -> j_power（power p=0.35, [16,16]/grid15/k3）
+# 唯一改动：train.epochs 2000 -> 200（只缩短 GEF 预训练预算）
+# 其余逐字继承 v1：data=GEF_isomer_merged/full_train, target.power=0.35,
+#                   lr=0.05, CosineHoldAtMin(T_max=400, eta_min=1e-5), monitor=train_loss
+inherit: v1_gef_isomer_delta_np.yaml
+experiment:
+  name: va10_gef_isomer_ep200_delta_np
+  description: "va10: v1(p=0.35,delta_np)仅把GEF warmup epochs 2000->200；patience 400>200 故永不早停，跑满预算；seed=10。"
+model:
+  seed: 10
+train:
+  epochs: 200

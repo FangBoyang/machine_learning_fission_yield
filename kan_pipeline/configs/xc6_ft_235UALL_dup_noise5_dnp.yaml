@@ -1,0 +1,21 @@
+# xc-dnp finetune（dup_noise5）：235UALL，初始化自 xc6_gef_isomer_dup_noise5_dnp
+#
+# 继承 v1_ft_235UALL_power_delta_np（4 维含 delta_np，链上无 augment），235UALL 不加噪/不复制。
+# 与 v1_ft 的差异仅 patience 100 -> 20。
+inherit: v1_ft_235UALL_power_delta_np.yaml
+
+experiment:
+  name: xc6_ft_235UALL_dup_noise5_dnp
+  description: "v1_ft(delta_np) 配方，warmup 换成 xc6_gef_isomer_dup_noise5_dnp（有复制(n_copies=0/5/10)+有噪声(5%/10%)，5轮），ft patience=20，seed=6"
+
+model:
+  seed: 6
+
+finetune:
+  init_from: xc6_gef_isomer_dup_noise5_dnp
+  reuse_scalers_from: xc6_gef_isomer_dup_noise5_dnp
+
+train:
+  early_stopping:
+    patience: 20
+    monitor: val_loss

@@ -1,0 +1,25 @@
+# xc 族集成（nodup_nonoise20）：10 个 finetune 成员的等权平均（原始产额空间）
+#
+# 与另两臂对照，用于「重加权 / 噪声」的分解；注意三臂的预训练预算相同（~370 step）。
+inherit: w_ens_seed_p3.yaml
+
+experiment:
+  name: xc_ens_seed_nodup_nonoise20
+  description: "10 个 nodup_nonoise20 成员的集成（无复制+无噪声(原始9333行)，20轮）：用于重加权/噪声分解，非候选模型。"
+
+data:
+  features: [Z_norm, A_norm, E_norm]
+  use_delta_np: false
+
+ensemble:
+  members:
+    - xc1_ft_235UALL_nodup_nonoise20
+    - xc2_ft_235UALL_nodup_nonoise20
+    - xc3_ft_235UALL_nodup_nonoise20
+    - xc4_ft_235UALL_nodup_nonoise20
+    - xc5_ft_235UALL_nodup_nonoise20
+    - xc6_ft_235UALL_nodup_nonoise20
+    - xc7_ft_235UALL_nodup_nonoise20
+    - xc8_ft_235UALL_nodup_nonoise20
+    - xc9_ft_235UALL_nodup_nonoise20
+    - xc10_ft_235UALL_nodup_nonoise20

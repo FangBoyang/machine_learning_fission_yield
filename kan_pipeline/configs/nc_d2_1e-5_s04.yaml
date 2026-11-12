@@ -1,0 +1,35 @@
+# nc_d2_1e-5_s04 — nc 族1e-5 组，第 4/10 个 seed
+#
+# 目的：raw 空间 + 固定 delta^2 高斯 NLL，**仅在 235UALL 上从零训练**（不用 GEF）。
+# 对照 wb（从零 + MSE + power p=0.35，当前 val 最优）—— 本族测"在raw 空间，
+#       sigma 加权能否改善从零训练的优化路径与高产额区表现"。
+#       delta^2 大端(>=1e-1)权重已近均匀 => 自带 MSE 锚点，无需另设对照组。
+#
+# 关键设置：
+#   - raw 空间：sigma 与 delta^2 同为列单位，权重比自洽（power 空间需 Jacobian 换算）
+#   - 无 finetune 段（父配置的 init_from 必须显式清空，否则会真的加载 GEF 权重，
+#     那样就不是"从零训练"了，且不会报错）
+#   - lr 0.05 + CosineHoldAtMin(T_max=400)：从零训练配方，对齐 wb；不可用 finetune 的 0.001
+inherit: wb1_uall_only_nodnp.yaml
+experiment:
+  name: nc_d2_1e-5_s04
+  description: "nc 1e-5 seed4: raw空间+固定delta^2=1e-5高斯NLL，仅235UALL从零训练(无GEF, 无delta_np)；lr=0.05, CosineHoldAtMin(T_max=400), epochs=1000, patience=200, seed=4。"
+model:
+  seed: 4
+# 关键：显式把power 压回 1.0。父配置 wb1 是 power p=0.35；common.make_features_and_target
+# 只按 target.space 分支，但 space != 'log' 时仍会读 target.power —— 若沿用 0.35，
+# 实际会走 Yield_power 分支在幂空间训练（且 sigma/delta^2 的语义随之失效），
+# 与本族"raw 空间 + 列单位 sigma"的设定矛盾。故必须显式覆盖。
+target:
+  space: raw
+  power: 1.0
+train:
+  criterion:
+    type: gaussian_nll
+    delta2: 1e-5
+  epochs: 1000
+  early_stopping:
+    patience: 200
+finetune:
+  init_from: null
+  reuse_scalers_from: null

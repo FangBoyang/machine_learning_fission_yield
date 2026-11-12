@@ -1,0 +1,28 @@
+# wa_ens_seed_ep50_nodnp — wa 族集成（由 05_ensemble.py 消费）
+#
+# 性质：本配置不参与训练（无 01/02 阶段），成员列表指向已训练好的 finetune 变体。
+# 成员：10 个 wa{1..10}_ft_235UALL_ep50_nodnp（各自 init_from 对应 ep50 warmup）。
+# 目的：与 w_ens_seed_p3（6 成员、warmup 2000 轮）对比 —— 短 warmup 预算在
+#       **无 delta_np** 下对① 集成精度 ② 高产额区 ③ 成员间 σ 的 UQ 校准 的影响；
+#       并与 va_ens（有 delta_np, ep200）构成 2x2 对照。
+# 注意：成员数 10 vs w_ens 的 6，集成指标不可直接比；干净判据是配对单成员
+#       （w1 vs wa1、w2 vs wa2 ... 同 seed、只差 warmup轮数）。
+inherit: base.yaml
+experiment:
+  name: wa_ens_seed_ep50_nodnp
+  description: "10 个同构 wa*_ft（p=0.35, 无delta_np, warmup仅 50 轮）的多种子集成：短 warmup 预算 vs w_ens(2000轮) 的精度与 UQ 对比。"
+
+ensemble:
+  members:
+    - wa1_ft_235UALL_ep50_nodnp
+    - wa2_ft_235UALL_ep50_nodnp
+    - wa3_ft_235UALL_ep50_nodnp
+    - wa4_ft_235UALL_ep50_nodnp
+    - wa5_ft_235UALL_ep50_nodnp
+    - wa6_ft_235UALL_ep50_nodnp
+    - wa7_ft_235UALL_ep50_nodnp
+    - wa8_ft_235UALL_ep50_nodnp
+    - wa9_ft_235UALL_ep50_nodnp
+    - wa10_ft_235UALL_ep50_nodnp
+  drop_members: []
+  eval_set: val

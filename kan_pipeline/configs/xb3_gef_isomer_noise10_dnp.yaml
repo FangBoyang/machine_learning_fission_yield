@@ -1,0 +1,31 @@
+# xb_noise10_dnp 预训练：GEF_isomer_merged + 分档重复采样与高斯噪声 + delta_np（4 维）
+#
+# 基座 = v1_gef_isomer_delta_np（features 含 delta_np），与它相比的差异：
+#   1) data.augment 开启：低50% 0副本0% | 50-90% 5副本5% | 高10% 10副本10%
+#   2) train.epochs/patience = 2000/200（v1 原为 2000/400）
+# 9333 -> 37693 行（4.04x）；噪声在原始产额空间一次性生成（固定 replica），
+# 每个成员用独立 seed，故 10 个成员的噪声实现互不相同。
+inherit: v1_gef_isomer_delta_np.yaml
+
+experiment:
+  name: xb3_gef_isomer_noise10_dnp
+  description: "v1_gef(delta_np,4维) + 分档重复采样与高斯噪声（0/5/10 副本，0%/5%/10% 噪声，独立 replica），epochs=2000/patience=200，seed=3"
+
+model:
+  seed: 3
+
+data:
+  augment:
+    enabled: true
+    seed: 3
+    quantile_edges: [0.5, 0.9]
+    n_copies: [0, 5, 10]
+    rel_sigma: [0.0, 0.05, 0.10]
+    noise_mode: multiplicative
+
+train:
+  epochs: 2000
+  early_stopping:
+    patience: 200
+    min_delta: 5e-6
+    monitor: train_loss

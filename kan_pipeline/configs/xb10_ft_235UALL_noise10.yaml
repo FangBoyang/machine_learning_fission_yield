@@ -1,0 +1,18 @@
+# xb 族 finetune：235UALL，初始化自增广版预训练 xb10_gef_isomer_noise10
+#
+# 继承 w1_ft_235UALL_power（链上无 augment），因此 235UALL **不加噪/不复制**：
+#   1) 本实验只改预训练数据；
+#   2) augment_yield_noise 对 split.mode=held_out 会主动 raise（副本会同时落 train/val，
+#      属数据泄漏），故增广必须留在 full_train 的 GEF 阶段。
+inherit: w1_ft_235UALL_power.yaml
+
+experiment:
+  name: xb10_ft_235UALL_noise10
+  description: "w1_ft 配方，warmup 换成增广版 xb10_gef_isomer_noise10（GEF 分档重复采样+加噪，独立噪声实现），seed=10"
+
+model:
+  seed: 10
+
+finetune:
+  init_from: xb10_gef_isomer_noise10
+  reuse_scalers_from: xb10_gef_isomer_noise10

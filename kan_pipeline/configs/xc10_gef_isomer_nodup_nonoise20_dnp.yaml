@@ -1,0 +1,21 @@
+# xc-dnp 预训练（nodup_nonoise20，4 维含 delta_np）：无复制+无噪声(原始9333行)，20轮
+#
+# 基座 = v1_gef_isomer_delta_np（features 含 delta_np）。差异：
+#   1) data.augment（本臂：不启用（原始数据））
+#   2) train.epochs = 20（patience 200 > epochs，跑满预算、不早停）
+# 步数对齐：增广 74 step/epoch、原始 19 step/epoch；5x74=370 ≈ 20x19=380。
+inherit: v1_gef_isomer_delta_np.yaml
+
+experiment:
+  name: xc10_gef_isomer_nodup_nonoise20_dnp
+  description: "无复制+无噪声(原始9333行)，20轮；基座 v1_gef(delta_np,4维, p=0.35)，epochs=20，seed=10"
+
+model:
+  seed: 10
+
+train:
+  epochs: 20
+  early_stopping:
+    patience: 200
+    min_delta: 5e-6
+    monitor: train_loss

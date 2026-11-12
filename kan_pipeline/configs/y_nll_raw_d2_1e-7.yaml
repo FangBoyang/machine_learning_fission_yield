@@ -1,0 +1,30 @@
+# y_nll_raw_d2_1e-7 — v1 + raw 空间高斯似然（固定 δ² 加权 MSE），δ²=1e-7
+#
+# 相对 v1_gef_isomer_delta_np 仅两处改动，其余逐字继承：
+#   1) 目标：power 0.35 -> raw（power=1.0，目标=Yield 列本身）
+#   2) 损失：MSE -> gaussian_nll。固定 δ² 时高斯 NLL ≡ 加权 MSE：
+#         L = mean_i( w_i · (t_i − f_i)² ),  w_i = 1/(σ_i² + δ²)
+#      σ_i = 数据第 5 列 Error（列单位、原样，0 就是 0）；δ² 为全局固定值（列单位）。
+#      w 按训练集均值 w̄ 归一（平均权重 1）→ loss 尺度≈MSE，7 个 δ² 变体可比。
+#
+# δ² 中心推导（isomer-merged 实测）：y_max=0.90 → y*(1%max)=0.009 → δ0=y*，
+#   δ0²≈8e-5≈1e-4；十年步长向小 3 个、向大 3 个，共 7 个。本文件是最小端。
+#
+# 训练策略全部继承 v1 不做调整（w̄ 归一后 loss 尺度与 MSE 相当，v1 超参仍然适用；
+# 保持超参一致才能使 y-vs-v 成为单变量对比）：lr=0.05, batch=512, AdamW,
+# CosineHoldAtMin(T_max=400, eta_min=1e-5), grad_clip=1.0, epochs=2000,
+# early_stopping patience=400 min_delta=5e-6 monitor=train_loss, seed=1。
+inherit: v1_gef_isomer_delta_np.yaml
+
+experiment:
+  name: y_nll_raw_d2_1e-7
+  description: "v1 + raw高斯似然 δ²=1e-7（列单位；σ=Error列；w按w̄归一；单变量对比v1）"
+
+target:
+  space: raw
+  power: 1.0
+
+train:
+  criterion:
+    type: gaussian_nll
+    delta2: 1.0e-7

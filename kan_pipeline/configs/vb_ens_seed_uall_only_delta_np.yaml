@@ -1,0 +1,26 @@
+# vb_ens_seed_uall_only_delta_np — VB 族集成（由 05_ensemble.py 消费）
+#
+# 性质：本配置不参与训练（无 01/02 阶段），成员列表指向已训练好的变体。
+# 成员：10 个 vb{1..10}_uall_only_delta_np（各自独立从零训练，seed=1..10）。
+# 用途：与 v_ens / w_ens（GEF 预训练 + finetune）对比 —— 集成精度、高产额区表现、
+#       成员间 σ 的 UQ 校准，逐项看"去掉 GEF 迁移"的代价。
+# 注意：成员数 10 vs v_ens/w_ens 的 6，集成指标不可直接比；
+#       干净判据是配对单成员（v1 vs vb1、w1 vs wb1 ...）。
+inherit: base.yaml
+experiment:
+  name: vb_ens_seed_uall_only_delta_np
+  description: "10 个 vb*_uall_only（p=0.35, 4 特征含 delta_np, 无 GEF 预训练）的多种子集成：与 v_ens/w_ens（GEF 迁移线）对比精度与 UQ。"
+ensemble:
+  members:
+    - vb1_uall_only_delta_np
+    - vb2_uall_only_delta_np
+    - vb3_uall_only_delta_np
+    - vb4_uall_only_delta_np
+    - vb5_uall_only_delta_np
+    - vb6_uall_only_delta_np
+    - vb7_uall_only_delta_np
+    - vb8_uall_only_delta_np
+    - vb9_uall_only_delta_np
+    - vb10_uall_only_delta_np
+  drop_members: []
+  eval_set: val

@@ -1,0 +1,21 @@
+# xc 族预训练（nodup_nonoise20）：无复制+无噪声(原始9333行)，20轮
+#
+# 基座 = w1_gef_isomer；与它的差异仅两处：
+#   1) data.augment（本臂：不启用（原始数据））
+#   2) train.epochs 20（配 patience 200 > epochs，跑满预算、不早停）
+# 步数对齐：增广 74 step/epoch、原始 19 step/epoch；5x74=370 ≈ 20x19=380。
+inherit: w1_gef_isomer.yaml
+
+experiment:
+  name: xc6_gef_isomer_nodup_nonoise20
+  description: "无复制+无噪声(原始9333行)，20轮；基座 w1_gef（[16,16]/grid15/k3, p=0.35, 3特征无dnp），epochs=20，seed=6"
+
+model:
+  seed: 6
+
+train:
+  epochs: 20
+  early_stopping:
+    patience: 200
+    min_delta: 5e-6
+    monitor: train_loss

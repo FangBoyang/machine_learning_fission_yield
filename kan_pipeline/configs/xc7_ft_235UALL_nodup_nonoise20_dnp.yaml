@@ -1,0 +1,21 @@
+# xc-dnp finetune（nodup_nonoise20）：235UALL，初始化自 xc7_gef_isomer_nodup_nonoise20_dnp
+#
+# 继承 v1_ft_235UALL_power_delta_np（4 维含 delta_np，链上无 augment），235UALL 不加噪/不复制。
+# 与 v1_ft 的差异仅 patience 100 -> 20。
+inherit: v1_ft_235UALL_power_delta_np.yaml
+
+experiment:
+  name: xc7_ft_235UALL_nodup_nonoise20_dnp
+  description: "v1_ft(delta_np) 配方，warmup 换成 xc7_gef_isomer_nodup_nonoise20_dnp（无复制+无噪声(原始9333行)，20轮），ft patience=20，seed=7"
+
+model:
+  seed: 7
+
+finetune:
+  init_from: xc7_gef_isomer_nodup_nonoise20_dnp
+  reuse_scalers_from: xc7_gef_isomer_nodup_nonoise20_dnp
+
+train:
+  early_stopping:
+    patience: 20
+    monitor: val_loss

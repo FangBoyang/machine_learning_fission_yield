@@ -1,0 +1,23 @@
+# aa_ep50_d2_1e-1_dnp_s03 — aa 族（正统路线）GEF 预训练，第 3/10 个 seed
+#
+# 继承：v1_gef_isomer_delta_np.yaml（4 特征含 delta_np, power p=0.35, [16,16]/grid15/k3, full_train）
+# 改动：
+#   1. 目标空间 -> raw（显式 power=1.0，否则会继承 0.35 偷偷跑在幂空间）
+#   2. 损失 -> gaussian_nll，固定 delta^2=1e-1（两阶段同似然）
+#   3. epochs -> 50（短预算；patience 400 > 50 故永不早停，跑满 50 轮）
+# 说明：GEF 的 Error 列是模型差异估计而非实验误差，用它对预训练加权是**有意为之**
+#       （用户要求两阶段统一似然）；delta^2<=1e-4 在这份 sigma 上会灾难，故下界取 1e-3。
+inherit: v1_gef_isomer_delta_np.yaml
+experiment:
+  name: aa_ep50_d2_1e-1_dnp_s03
+  description: "aa ep50 1e-1 seed3: raw空间+固定delta^2=1e-1高斯似然，GEF预训练50轮(4 特征含 delta_np)；lr=0.05, CosineHoldAtMin(T_max=400)。"
+model:
+  seed: 3
+target:
+  space: raw
+  power: 1.0
+train:
+  criterion:
+    type: gaussian_nll
+    delta2: '1e-1'
+  epochs: 50

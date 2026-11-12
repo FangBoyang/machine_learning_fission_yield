@@ -1,0 +1,21 @@
+# xb_noise10_dnp 集成：10 个 finetune 成员的等权平均（原始产额空间）
+#
+# 与 xb_ens_seed_noise10（3 维无 delta_np）对照，补「增广 × delta_np」这一格。
+inherit: v_ens_seed_p3.yaml
+
+experiment:
+  name: xb_ens_seed_noise10_dnp
+  description: "10 个 xb{1..10}_ft_235UALL_noise10_dnp 的集成（4 维含 delta_np + GEF 加噪重复采样）：与 xb_ens（无 delta_np）对照。"
+
+ensemble:
+  members:
+    - xb1_ft_235UALL_noise10_dnp
+    - xb2_ft_235UALL_noise10_dnp
+    - xb3_ft_235UALL_noise10_dnp
+    - xb4_ft_235UALL_noise10_dnp
+    - xb5_ft_235UALL_noise10_dnp
+    - xb6_ft_235UALL_noise10_dnp
+    - xb7_ft_235UALL_noise10_dnp
+    - xb8_ft_235UALL_noise10_dnp
+    - xb9_ft_235UALL_noise10_dnp
+    - xb10_ft_235UALL_noise10_dnp

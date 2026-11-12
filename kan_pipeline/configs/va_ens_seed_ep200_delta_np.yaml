@@ -1,0 +1,27 @@
+# va_ens_seed_ep200_delta_np — va 族集成（由 05_ensemble.py 消费）
+#
+# 性质：本配置不参与训练（无 01/02 阶段），成员列表指向已训练好的 finetune 变体。
+# 成员：10 个 va{1..10}_ft_235UALL_ep200_delta_np（各自 init_from 对应 ep200 warmup）。
+# 目的：与 v_ens_seed_p3（6 成员、warmup 2000 轮）对比 —— 短 warmup 预算对
+#       ① 集成精度 ② 高产额区表现 ③ 成员间 σ 的 UQ 校准 的影响。
+# 注意：成员数 10 vs v_ens 的 6，集成指标不可直接比；干净判据是配对单成员
+#       （v1 vs va1、v2 vs va2 ... 同 seed、只差 warmup 轮数）。
+inherit: base.yaml
+experiment:
+  name: va_ens_seed_ep200_delta_np
+  description: "10 个同构 va*_ft（p=0.35, delta_np, warmup 仅 200 轮）的多种子集成：短 warmup 预算 vs v_ens(2000轮) 的精度与 UQ 对比。"
+
+ensemble:
+  members:
+    - va1_ft_235UALL_ep200_delta_np
+    - va2_ft_235UALL_ep200_delta_np
+    - va3_ft_235UALL_ep200_delta_np
+    - va4_ft_235UALL_ep200_delta_np
+    - va5_ft_235UALL_ep200_delta_np
+    - va6_ft_235UALL_ep200_delta_np
+    - va7_ft_235UALL_ep200_delta_np
+    - va8_ft_235UALL_ep200_delta_np
+    - va9_ft_235UALL_ep200_delta_np
+    - va10_ft_235UALL_ep200_delta_np
+  drop_members: []
+  eval_set: val

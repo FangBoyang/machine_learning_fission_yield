@@ -335,7 +335,55 @@ def main():
     # 7. 转为 tensor，送 device
     X = torch.tensor(data['X_train'], dtype=torch.float32).to(device)
     y = torch.tensor(data['y_train'], dtype=torch.float32).to(device).reshape(-1, 1)
-    train_ds = TensorDataset(X, y)
+
+    # 高斯似然（固定 δ²）：w_i = 1/(σ_i² + δ²)，σ_i 取数据第 5 列 Error（列单位）。
+    # σ 与 δ² 同为列单位、互相自洽 —— 网络目标虽过 yield_scaler（残差在缩放空间），
+    # 但那只是给整个 loss 乘常数，权重比 w_i/w_j 不受影响。按训练集平均权重 w̄ 归一把
+    # 平均权重调到 1：loss 尺度≈MSE，7 个 δ² 变体间可比，lr/早停行为一致。
+    # 仅支持 full_train（σ 与 X_train 逐行对齐；held_out 划分暂不处理）。
+    crit_cfg = cfg['train']['criterion']
+    use_gauss_nll = crit_cfg.get('type') == 'gaussian_nll'
+    if use_gauss_nll:
+        if bool((cfg['train'].get('lbfgs') or {}).get('enabled', False)):
+            raise RuntimeError("gaussian_nll 暂不支持 LBFGS 收尾（lbfgs.enabled=true）")
+        sigma_col = np.asarray(data['raw_data']['Error'], dtype=np.float64).reshape(-1)
+        if sigma_col.shape[0] != X.shape[0]:
+            # held_out 划分：raw_data['Error'] 是全量数组（与 X/y 划分前同序），
+            # 需按训练 indices 切片。划分确定性可复现——与 common.apply_split 同一逻辑
+            # （RandomState(seed).permutation(first_n)，val 取前 n_val 个，其余+尾段进 train）。
+            split = cfg['data'].get('split', {}) or {}
+            if not isinstance(split, dict) or split.get('mode') != 'held_out':
+                raise RuntimeError(
+                    f"gaussian_nll 需要 σ 与训练行逐行对齐：Error {sigma_col.shape[0]} 行 vs "
+                    f"X_train {X.shape[0]} 行，且 split 不是 held_out")
+            vfn = int(split.get('val_from_first_n', 0))
+            if vfn <= 0:
+                raise RuntimeError("gaussian_nll 暂不支持 val_from_first_n=0 的全量随机划分")
+            vr = float(split.get('val_ratio', 0.2))
+            sd = int(split.get('seed', 42))
+            n_all = sigma_col.shape[0]
+            first = np.arange(min(vfn, n_all))
+            rng = np.random.RandomState(sd)
+            perm = rng.permutation(len(first))
+            n_val = int(round(len(first) * vr))
+            idx_train = np.concatenate([first[perm[n_val:]], np.arange(vfn, n_all)])
+            if idx_train.shape[0] != X.shape[0]:
+                raise RuntimeError(
+                    f"gaussian_nll σ 对齐失败：复现的 train indices {idx_train.shape[0]} vs "
+                    f"X_train {X.shape[0]}（划分参数不一致？）")
+            sigma_col = sigma_col[idx_train]
+            print(f"    [gaussian_nll] held_out 划分：σ 按复现的 train indices 切片"
+                  f"（{idx_train.shape[0]} 行）")
+        delta2 = float(crit_cfg['delta2'])
+        w = 1.0 / (sigma_col ** 2 + delta2)
+        w_bar = float(w.mean())
+        w_norm = (w / w_bar).astype(np.float32)
+        w_t = torch.tensor(w_norm, dtype=torch.float32).to(device).reshape(-1, 1)
+        print(f"    高斯似然: delta2={delta2:g} (列单位) | w_bar={w_bar:.3e} | "
+              f"w/w_bar 范围 [{w_norm.min():.3e}, {w_norm.max():.3e}] (均值=1)")
+        train_ds = TensorDataset(X, y, w_t)
+    else:
+        train_ds = TensorDataset(X, y)
     batch_size = int(cfg['train']['batch_size'])
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=0)
 
@@ -406,10 +454,14 @@ def main():
             for epoch in range(start_epoch, epochs):
                 epoch_loss = 0.0
                 n_batches = 0
-                for bx, by in train_loader:
+                for batch in train_loader:
+                    bx, by = batch[0], batch[1]
                     optimizer.zero_grad()
                     pred = model(bx)
-                    loss = criterion(pred, by)
+                    if use_gauss_nll:
+                        loss = (batch[2] * (pred - by) ** 2).mean()
+                    else:
+                        loss = criterion(pred, by)
                     loss.backward()
                     if grad_clip and grad_clip > 0:
                         torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)

@@ -1,0 +1,30 @@
+# xc 族预训练（dup_nonoise5）：有复制(n_copies=0/5/10)+无噪声(rel_sigma全0)，5轮
+#
+# 基座 = w1_gef_isomer；与它的差异仅两处：
+#   1) data.augment（本臂：启用）
+#   2) train.epochs 5（配 patience 200 > epochs，跑满预算、不早停）
+# 步数对齐：增广 74 step/epoch、原始 19 step/epoch；5x74=370 ≈ 20x19=380。
+inherit: w1_gef_isomer.yaml
+
+experiment:
+  name: xc10_gef_isomer_dup_nonoise5
+  description: "有复制(n_copies=0/5/10)+无噪声(rel_sigma全0)，5轮；基座 w1_gef（[16,16]/grid15/k3, p=0.35, 3特征无dnp），epochs=5，seed=10"
+
+model:
+  seed: 10
+
+data:
+  augment:
+    enabled: true
+    seed: 10                # 每个成员一份独立噪声实现（n_copies 累积确定性，仅噪声不同）
+    quantile_edges: [0.5, 0.9]
+    n_copies: [0, 5, 10]          # 追加副本数（不含原件）
+    rel_sigma: [0.0, 0.0, 0.0]
+    noise_mode: multiplicative  # ỹ = y·(1+σz)，裁到 >=0；σ=0 时该参数不生效
+
+train:
+  epochs: 5
+  early_stopping:
+    patience: 200
+    min_delta: 5e-6
+    monitor: train_loss

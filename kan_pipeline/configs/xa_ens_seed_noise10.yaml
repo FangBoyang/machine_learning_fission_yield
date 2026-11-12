@@ -1,0 +1,26 @@
+# xa 族集成：10 个 finetune 成员的等权平均（原始产额空间）
+#
+# 与 w_ens_seed_p3（6 成员，无增广）对照；成员数不同，集成指标不可逐位直接比，
+# 干净对照是单成员配对与集成增益（vs 最优单成员）。
+inherit: w_ens_seed_p3.yaml
+
+experiment:
+  name: xa_ens_seed_noise10
+  description: "10 个 xa{1..10}_ft_235UALL_noise10 的集成：检验 GEF 阶段「按产额分档重复采样+加噪」对 235UALL 迁移精度与 UQ 的影响。与 w_ens 对照。"
+
+data:
+  features: [Z_norm, A_norm, E_norm]
+  use_delta_np: false
+
+ensemble:
+  members:
+    - xa1_ft_235UALL_noise10
+    - xa2_ft_235UALL_noise10
+    - xa3_ft_235UALL_noise10
+    - xa4_ft_235UALL_noise10
+    - xa5_ft_235UALL_noise10
+    - xa6_ft_235UALL_noise10
+    - xa7_ft_235UALL_noise10
+    - xa8_ft_235UALL_noise10
+    - xa9_ft_235UALL_noise10
+    - xa10_ft_235UALL_noise10

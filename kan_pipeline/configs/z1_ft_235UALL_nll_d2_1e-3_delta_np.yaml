@@ -1,0 +1,28 @@
+# z1_ft_235UALL_nll_d2_1e-3_delta_np — z1_ft 的固定 δ² 高斯 NLL 版
+#
+# 相对 MSE 对照 z1_ft_235UALL_delta_np 仅两处改动：
+#   1) 损失: MSE -> gaussian_nll（固定 δ²=1.0e-3，列单位）
+#      L = mean_i[ w_i·(t_i−f_i)² ]，w_i = 1/(σ_i²+δ²)，σ_i = 235UALL 第 5 列 Error
+#      （真实实验误差——与 GEF 的不可信 Error 列不同，σ 加权在此正当；
+#       这正是裴组 2022 融合篇的 data-fusion 加权机制）
+#   2) early_stopping.patience: 100 -> 50（finetune 实测 best@epoch1，降耐心无损结果）
+#
+# GEF warmup 阶段不变：复用 z1_gef_isomer_delta_np（raw MSE，seed 1）的 checkpoint。
+#
+# δ² 取值依据（235UALL train 3508 行实测，2026-10-15）：
+#   mean(σ²)=7.3e-5 vs mean(r²)=1.25e-3（残差为引述误差的 17 倍）→ 剖面 MLE δ*²≈8.7e-4；
+#   权重过渡区在 1e-5~1e-3（δ²=1e-4 时 w高产/w低产≈0.77，半程）。
+#   十年步长 6 点 1e-6~1e-1：低端测激进 σ 加权是否重蹈 GEF 覆辙，
+#   高端测温和降权（大误差点自动降权）是否有增益；1e-1≈MSE 极限锚点。
+inherit: z1_ft_235UALL_delta_np.yaml
+
+experiment:
+  name: z1_ft_235UALL_nll_d2_1e-3_delta_np
+  description: "z1_ft + 固定δ²=1.0e-3高斯NLL(σ=235UALL Error列), patience=50"
+
+train:
+  criterion:
+    type: gaussian_nll
+    delta2: 1.0e-3
+  early_stopping:
+    patience: 50

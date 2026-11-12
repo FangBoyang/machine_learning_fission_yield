@@ -12,6 +12,7 @@ delta_np 计算、损失函数/优化器/调度器工厂等通用能力。
 import os
 import math
 import copy
+import json
 import pickle
 import yaml
 import numpy as np
@@ -95,9 +96,44 @@ def get_variant(cfg):
 
 
 # ===================== 3. output_path =====================
+# 分组输出：某些大规模扫描族（每个参数点10+ 个种子）产物太多、平铺目录难翻，
+# 用「变体名内嵌相对子目录」把它们收进一个组目录：
+#     output/<group>/<member>/...     而不是     output/<member>/...
+# 变体名形如 'nll_d2_1e-9_s01' -> 组 'nll_d2_1e-9'、成员 's01'。
+# 注册表由各族的配置生成器写入：make_nc_configs.py（nc 族）、make_wa_configs.py
+# （wa 族，ep50 那代属平铺历史产物，刻意不注册）。未注册的变体走原路径，行为不变。
+_GROUPS_REGISTRY = None
+_GROUPS_FILE = os.path.join('kan_pipeline', 'configs', 'variant_groups.json')
+
+
+def _load_groups():
+    """懒加载变体->组目录注册表（每个进程只读一次）。"""
+    global _GROUPS_REGISTRY
+    if _GROUPS_REGISTRY is None:
+        path = os.path.join(PROJECT_ROOT, _GROUPS_FILE)
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                _GROUPS_REGISTRY = json.load(f)
+        except (OSError, ValueError):
+            _GROUPS_REGISTRY = {}
+    return _GROUPS_REGISTRY
+
+
+def variant_output_dir(variant):
+    """返回该变体在 output/ 下的相对目录（不含 output/ 本身）。
+
+    已注册 -> '<group>/<member>'；未注册 -> '<variant>'（原行为）。
+    """
+    group = _load_groups().get(variant)
+    if group:
+        return os.path.join(*group.split('/')) if '/' in group else group
+    return variant
+
+
 def output_path(variant, subdir, filename):
-    """拼出 kan_pipeline/output/{variant}/{subdir}/{filename}，并确保目录存在。"""
-    d = os.path.join(PROJECT_ROOT, 'kan_pipeline', 'output', variant, subdir)
+    """拼出 kan_pipeline/output/<变体目录>/{subdir}/{filename}，并确保目录存在。"""
+    d = os.path.join(PROJECT_ROOT, 'kan_pipeline', 'output',
+                     variant_output_dir(variant), subdir)
     os.makedirs(d, exist_ok=True)
     return os.path.join(d, filename)
 

@@ -1,0 +1,37 @@
+# z_ens_seed_nodnp — z 族 nodnp集成（由 05_ensemble.py 消费）
+#
+# 性质：本配置不参与训练（无 01/02 阶段），成员列表指向已训练好的 finetune 变体。
+# 成员：z*_ft_235UALL_nodnp（各自 init_from 对应 seed 的 z*_gef_isomer_nodnp warmup）。
+# 目的：A) 10-seed 集成精度 vs 最优单成员；B) 成员间离散度 σ 的不确定度校准（val 集）。
+inherit: base.yaml
+
+experiment:
+  name: z_ens_seed_nodnp
+  description: "10 个同构 z*_ft_235UALL_nodnp（raw MSE，warmup seed 1..10）的多种子集成：精度对比 + 不确定度校准（UQ）。"
+
+ensemble:
+  members:
+    - z1_ft_235UALL_nodnp
+    - z2_ft_235UALL_nodnp
+    - z3_ft_235UALL_nodnp
+    - z4_ft_235UALL_nodnp
+    - z5_ft_235UALL_nodnp
+    - z6_ft_235UALL_nodnp
+    - z7_ft_235UALL_nodnp
+    - z8_ft_235UALL_nodnp
+    - z9_ft_235UALL_nodnp
+    - z10_ft_235UALL_nodnp
+
+  drop_members: []
+
+  eval_set: val
+
+  average_space: original
+
+  methods: [mean_equal, median, r2_weighted]
+
+  sigma_ddof: 1
+
+  sigma_bins: 5
+
+  make_figure: true

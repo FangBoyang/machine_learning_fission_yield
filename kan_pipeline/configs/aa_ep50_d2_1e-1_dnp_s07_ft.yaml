@@ -1,0 +1,28 @@
+# aa_ep50_d2_1e-1_dnp_s07_ft — aa 族 235UALL finetune，第 7/10 个 seed
+#
+# 继承：v1_ft_235UALL_power_delta_np.yaml（4 特征含 delta_np, held_out(val_from_first_n=3096, ratio=0.2, seed=42)）
+# 改动：
+#   1. init_from / reuse_scalers_from -> 对应 aa 预训练变体
+#   2. 目标空间 -> raw（power=1.0）
+#   3. 损失 -> gaussian_nll，固定 delta^2=1e-1（与预训练同值）
+#   4. early_stopping.patience -> 100（v1_ft/w1_ft 原本就是 100，此处显式固化）
+# 未改动：epochs 继承 2000（patience 100 会在 ~130 轮停，到不了上限）、lr=0.001、
+#         monitor=val_loss、CosineAnnealingWarmRestarts(T_0=400)
+inherit: v1_ft_235UALL_power_delta_np.yaml
+experiment:
+  name: aa_ep50_d2_1e-1_dnp_s07_ft
+  description: "aa ep50 1e-1 seed7 finetune: init_from=aa 预训练(4 特征含 delta_np)；raw空间+固定delta^2=1e-1高斯似然，epochs<=2000, patience=100, lr=0.001。"
+model:
+  seed: 7
+target:
+  space: raw
+  power: 1.0
+finetune:
+  init_from: aa_ep50_d2_1e-1_dnp_s07
+  reuse_scalers_from: aa_ep50_d2_1e-1_dnp_s07
+train:
+  criterion:
+    type: gaussian_nll
+    delta2: '1e-1'
+  early_stopping:
+    patience: 100

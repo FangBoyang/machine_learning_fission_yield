@@ -1,0 +1,23 @@
+# wa9_ft_235UALL_ep10_nodnp — wa 族 235UALL finetune（第 9/10 个 seed）
+#
+# 继承链：w1_ft_235UALL_power -> j_power_delta_np -> base
+# 改动三处：
+#   1. init_from / reuse_scalers_from -> wa9 的 warmup（ep10 版）
+#   2. train.epochs 1000（w1_ft 继承 base 的 2000，此处显式下调）
+#   3. train.early_stopping.patience 50（w1_ft 是 100，此处收紧至 50）
+# 未改动：data=235UALL/held_out(val_from_first_n=3096, ratio=0.2, seed=42),
+#         features=[Z,A,E], use_delta_np=false, target.power=0.35,
+#         [16,16]/grid15/k3, lr=0.001, monitor=val_loss
+inherit: w1_ft_235UALL_power.yaml
+experiment:
+  name: wa9_ft_235UALL_ep10_nodnp
+  description: "wa9_ft: 235UALL finetune(无delta_np)，init_from=wa9(ep10 warmup)；epochs<=1000, patience=50, val_loss早停, lr=0.001, seed=9。"
+model:
+  seed: 9
+finetune:
+  init_from: wa9_gef_isomer_ep10_nodnp
+  reuse_scalers_from: wa9_gef_isomer_ep10_nodnp
+train:
+  epochs: 1000
+  early_stopping:
+    patience: 50

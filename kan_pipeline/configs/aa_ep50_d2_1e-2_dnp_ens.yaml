@@ -1,0 +1,24 @@
+# aa_ep50_d2_1e-2_dnp_ens — aa 族 1e-2 dnp 组的 10 seed 集成（05_ensemble + 04_energy_dep 消费）
+#
+# 性质：不参与训练。成员为同组 s01..s10（GEF 预训练 50 轮 + 235UALL finetune，
+#       raw 空间固定 delta^2=1e-2 高斯似然）。
+# 产物落 output/aa_ep50_d2_1e-2_dnp/ens/：集成指标 + UQ 校准 + yield_vs_A/Z（肉眼判据）。
+inherit: base.yaml
+experiment:
+  name: aa_ep50_d2_1e-2_dnp_ens
+  description: "aa ep50 1e-2 (4 特征含 delta_np)：10 个成员的集成，raw空间固定delta^2高斯似然，GEF预训练50轮。"
+
+ensemble:
+  members:
+    - aa_ep50_d2_1e-2_dnp_s01_ft
+    - aa_ep50_d2_1e-2_dnp_s02_ft
+    - aa_ep50_d2_1e-2_dnp_s03_ft
+    - aa_ep50_d2_1e-2_dnp_s04_ft
+    - aa_ep50_d2_1e-2_dnp_s05_ft
+    - aa_ep50_d2_1e-2_dnp_s06_ft
+    - aa_ep50_d2_1e-2_dnp_s07_ft
+    - aa_ep50_d2_1e-2_dnp_s08_ft
+    - aa_ep50_d2_1e-2_dnp_s09_ft
+    - aa_ep50_d2_1e-2_dnp_s10_ft
+  drop_members: []
+  eval_set: val
